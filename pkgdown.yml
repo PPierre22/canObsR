@@ -1,0 +1,14 @@
+pandoc: 3.1.3
+pkgdown: 2.0.7
+pkgdown_sha: ~
+articles:
+  Aggregate-mosaics: Aggregate-mosaics.html
+  Align-orthomosaics: Align-orthomosaics.html
+  Generate-orthomosaics: Generate-orthomosaics.html
+  Installation-guide: Installation-guide.html
+  canobspy-python: canobspy-python.html
+last_built: 2026-11-30T15:19Z
+urls:
+  reference: https://umr-amap.github.io/canobsR/reference
+  article: https://umr-amap.github.io/canobsR/articles
+
