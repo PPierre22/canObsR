@@ -192,21 +192,154 @@ DATA      3 flights, 3 dates, 133 images; megapixels 20
 ESTIMATES (ODM, quality "default"; hours per chunk of the largest drone, days for the whole series)
     dates chunks images hours/chunk days/series disk GB RAM SfM RAM date dates tiled fits
         3      1    133 1 (0.8-1.4)   0 (0-0.1)      36       9       19           0  yes &lt;--
-SETTINGS  generate_mosaics(flights_dir, out_dir, settings = &lt;this object&gt;) or:
+SETTINGS  plan_mosaics(flights_dir, out_dir, settings = s), then generate_mosaics(plan, settings = s), or:
           chunk_size = 3, downscale_factor_depth_map = 2, n_cores = "auto", parallel_epochs = "auto", ...</code></pre>
 <p>The estimates come from a model fitted on the measures of the package
 on a laptop and a server (from 133 to 5115 images per chunk): take them
 as orders of magnitude. The notes explain what limits the computer
 (disk, memory, time) and what to do. The object can be given to
-<code>generate_mosaics(..., settings = s)</code>: its settings are used
+<code>plan_mosaics(..., settings = s)</code> (chunk size) and to
+<code>generate_mosaics(plan, settings = s)</code>: its settings are used
 for what is not given in the call.</p>
 </div>
 <div class="section level2">
-<h2 id="make-the-mosaics">4. Make the mosaics<a class="anchor" aria-label="anchor" href="#make-the-mosaics"></a>
+<h2 id="plan-the-chunks">4. Plan the chunks<a class="anchor" aria-label="anchor" href="#plan-the-chunks"></a>
 </h2>
+<div class="section level3">
+<h3 id="what-a-chunk-changes">What a chunk changes<a class="anchor" aria-label="anchor" href="#what-a-chunk-changes"></a>
+</h3>
+<p>All the dates of a chunk are aligned together in one photogrammetric
+block: their mosaics overlay to about <strong>2 cm</strong> (2.1 to 2.4
+cm between dates on the test data, whatever the settings). Two chunks
+are two independent blocks, placed by the GPS of the drone: they can be
+shifted by <strong>decimetres to metres</strong> (1.8 m between two
+chunks of the test data), with a small local deformation.
+<code><a href="../reference/align_mosaics.html">align_mosaics()</a></code> brings all the chunks onto one geometry, to
+about the precision of AROSICS at 0.5 m (5 to 8 cm)
+(<code><a href="../articles/Align-orthomosaics.html">vignette("Align-orthomosaics")</a></code>). So:</p>
+<ul>
+<li>
+<strong>more dates per chunk</strong>: more dates consistent at 2
+cm, fewer chunk boundaries to correct; but more memory and a longer SfM
+per chunk (the matching grows faster than the number of images), and a
+failed chunk costs more;</li>
+<li>
+<strong>fewer dates per chunk</strong>: lighter chunks, more
+boundaries left to <code><a href="../reference/align_mosaics.html">align_mosaics()</a></code>.</li>
+</ul>
+<p>The default, <code>chunk_size = 10</code>, suits sites of a few
+hundred images per date on a computer with 32 GB or more.
+<!-- to complete with the long-series test (30 dates in 2 and 3 chunks): time and memory per chunk, alignment left
+between chunks --></p>
+</div>
+<div class="section level3">
+<h3 id="make-the-plan-and-look-at-it">Make the plan and look at it<a class="anchor" aria-label="anchor" href="#make-the-plan-and-look-at-it"></a>
+</h3>
+<p><code><a href="../reference/plan_mosaics.html">plan_mosaics()</a></code> makes the plan, writes it in
+<code>out_dir/plan.csv</code> and returns it: look at it before
+processing anything.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out_dir</span> <span class="op">&lt;-</span> <span class="st">"D:/bouamir/2_mosaics"</span></span>
-<span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">flights_dir</span>, <span class="va">out_dir</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plan_mosaics.html">plan_mosaics</a></span><span class="op">(</span><span class="va">flights_dir</span>, <span class="va">out_dir</span>, chunk_size <span class="op">=</span> <span class="fl">15</span><span class="op">)</span>   <span class="co"># or settings = s (suggest_settings())</span></span>
+<span><span class="va">plan</span></span></code></pre></div>
+<pre><code>Plan of 30 dates (9120 images) in 2 chunks -&gt; D:/bouamir/2_mosaics
+     chunk      drone dates images    first     last
+ chunk_001 main drone    15   4580 20220427 20250910
+ chunk_002 main drone    15   4540 20220511 20251008</code></pre>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># images and period of each chunk</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">n_images</span> <span class="op">~</span> <span class="va">chunk</span>, <span class="va">plan</span>, <span class="va">sum</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">plan</span><span class="op">$</span><span class="va">date</span>, <span class="va">plan</span><span class="op">$</span><span class="va">chunk</span>, <span class="va">range</span><span class="op">)</span></span>
+<span><span class="co"># dates per chunk and year</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">plan</span><span class="op">$</span><span class="va">chunk</span>, <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">plan</span><span class="op">$</span><span class="va">date</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The plan has one row per flight folder: <code>chunk</code>,
+<code>epoch</code> (name of the mosaic), <code>date</code>,
+<code>drone</code>, <code>folder</code>, <code>n_images</code>,
+<code>flights_dir</code> (<code>as.data.frame(plan)</code>). It is then
+given to <code>generate_mosaics(plan)</code>.</p>
+<p>How the dates are shared out:</p>
+<ul>
+<li>
+<strong>Chunks of even sizes</strong>: the number of chunks is
+<code>ceiling(dates / chunk_size)</code>, and the dates are shared
+evenly between them. 30 dates with <code>chunk_size = 10</code> give 3
+chunks of 10; with <code>chunk_size = 12</code>, also 3 chunks of 10
+(not 12 + 12 + 6); with <code>chunk_size = 15</code>, 2 chunks of
+15.</li>
+<li>
+<strong>Random order</strong> (default,
+<code>order = "random"</code>, the same plan for the same
+<code>seed</code>): each chunk takes dates from the whole series (all
+seasons, all years). Every chunk then faces the same variety of
+conditions (leaves, light, haze), and each season is covered by several
+chunks, which helps <code><a href="../reference/align_mosaics.html">align_mosaics()</a></code>: consecutive dates
+often belong to different chunks, and every chunk boundary is measured
+between dates close in time.</li>
+<li>
+<strong>Chronological order</strong>
+(<code>order = "chronological"</code>): chunks of consecutive dates (the
+10 first, the 10 next…). The mosaics of a period are consistent at 2 cm,
+but the chunks meet at few dates, and a chunk of the dry season only may
+match less well.</li>
+<li>
+<strong>One drone per chunk</strong> (default): different cameras in
+one block degrade the colour calibration and the matching. The dates of
+each drone are planned separately (<code>split_drones = FALSE</code>:
+mixed chunks, with a warning).</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="change-the-plan">Change the plan<a class="anchor" aria-label="anchor" href="#change-the-plan"></a>
+</h3>
+<p>The plan can be edited, in R or as a CSV file in a spreadsheet,
+<strong>before the chunks concerned are processed</strong>:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">plan</span><span class="op">$</span><span class="va">chunk</span><span class="op">[</span><span class="va">plan</span><span class="op">$</span><span class="va">epoch</span> <span class="op">==</span> <span class="st">"20230105"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"chunk_002"</span>          <span class="co"># move a date to another chunk</span></span>
+<span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># or: edit plan.csv (or make your own: columns chunk, folder, flights_dir), then</span></span>
+<span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/plan.csv"</span><span class="op">)</span></span></code></pre></div>
+<ul>
+<li>
+<strong>Another chunk size</strong> for dates not processed yet:
+<code>plan_mosaics(flights_dir, out_dir, chunk_size = 8,   overwrite = TRUE)</code>
+plans all the dates again. Do it before the first run; afterwards, edit
+the rows of the chunks not processed yet instead, so that the plan keeps
+saying which chunk each mosaic comes from (<code><a href="../reference/align_mosaics.html">align_mosaics()</a></code>
+uses it).</li>
+<li>
+<strong>Some chunks only</strong>:
+<code>generate_mosaics(plan, chunks = c("chunk_001", "chunk_002"))</code>.</li>
+<li>
+<strong>Two computers</strong>: make the plan once, copy
+<code>plan.csv</code> into the <code>out_dir</code> of each computer,
+and give each its chunks (<code>chunks = ...</code>). Then put all the
+mosaics in one <code>orthomosaics</code> folder, next to the same
+<code>plan.csv</code>, for <code><a href="../reference/align_mosaics.html">align_mosaics()</a></code>.</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="new-flights">New flights<a class="anchor" aria-label="anchor" href="#new-flights"></a>
+</h3>
+<p>Run <code><a href="../reference/plan_mosaics.html">plan_mosaics()</a></code> again with the same
+<code>out_dir</code>: the chunks of the plan are kept as they are, and
+the new dates are planned in <strong>new chunks</strong> (in the random
+order, of even sizes up to <code>chunk_size</code>). A new folder of a
+date already planned (a second part of the site, for example) joins the
+chunk of that date; if the mosaic of that date is already made, it is
+not made again: delete it from <code>orthomosaics</code> to have its
+chunk processed again with the new images.</p>
+<p>A single new date makes a chunk of one date: its mosaic is made and
+aligned like the others, but without the 2 cm consistency of Time-SIFT
+with other dates. For a series that grows by one flight at a time, it is
+better to wait for a few new dates (3 to 5) before planning them.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="make-the-mosaics">5. Make the mosaics<a class="anchor" aria-label="anchor" href="#make-the-mosaics"></a>
+</h2>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span><span class="op">)</span>                    <span class="co"># or generate_mosaics(plan, settings = s)</span></span></code></pre></div>
 <p>That is all. With the default settings:</p>
 <table class="table">
 <colgroup>
@@ -260,13 +393,11 @@ below)</td>
 </table>
 <p>What it prints:</p>
 <pre><code>====================================================================================================
-generate_mosaics(): D:/bouamir/1_flights
+generate_mosaics(): 104 dates in 11 chunks (D:/bouamir/1_flights)
   -&gt; D:/bouamir/2_mosaics
 ====================================================================================================
 crs: EPSG:32633 (WGS 84 / UTM zone 33N), from the GPS positions of 312 images (median lat 3.21, lon 13.05)
 engine odm, 0.05 m, EPSG:32633
-104 dates (31950 images) in 11 chunks; plan: D:/bouamir/2_mosaics/plan.csv
-  main drone: 98 dates, 30127 images, 10 chunk(s)
   Matrice4E: 6 dates, 1823 images, 1 chunk(s)
   dates per chunk: 6 to 10
 0/104 mosaics already made; 11 chunk(s) to process
@@ -284,11 +415,12 @@ settings.json   settings of the series (engine, resolution, crs, ...)
 logs/           full output of each chunk</code></pre>
 </div>
 <div class="section level2">
-<h2 id="interruptions-errors-new-flights-run-the-same-command-again">5. Interruptions, errors, new flights: run the same command
+<h2 id="interruptions-errors-new-flights-run-the-same-command-again">6. Interruptions, errors, new flights: run the same command
 again<a class="anchor" aria-label="anchor" href="#interruptions-errors-new-flights-run-the-same-command-again"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">flights_dir</span>, <span class="va">out_dir</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plan_mosaics.html">plan_mosaics</a></span><span class="op">(</span><span class="va">flights_dir</span>, <span class="va">out_dir</span><span class="op">)</span>   <span class="co"># the same plan, with the new flights if there are some</span></span>
+<span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span><span class="op">)</span></span></code></pre></div>
 <ul>
 <li>
 <strong>After an interruption</strong> (crash, power cut, Esc,
@@ -308,135 +440,6 @@ again: they are planned in new chunks, and only they are processed.</li>
 first run; a later run with other settings warns that the mosaics
 already made keep the previous ones (<code>overwrite = TRUE</code> makes
 them again).</p>
-</div>
-<div class="section level2">
-<h2 id="chunks-plan-them-check-them-change-them">6. Chunks: plan them, check them, change them<a class="anchor" aria-label="anchor" href="#chunks-plan-them-check-them-change-them"></a>
-</h2>
-<div class="section level3">
-<h3 id="what-a-chunk-changes">What a chunk changes<a class="anchor" aria-label="anchor" href="#what-a-chunk-changes"></a>
-</h3>
-<p>All the dates of a chunk are aligned together in one photogrammetric
-block: their mosaics overlay to about <strong>2 cm</strong> (2.1 to 2.4
-cm between dates on the test data, whatever the settings). Two chunks
-are two independent blocks, placed by the GPS of the drone: they can be
-shifted by <strong>decimetres to metres</strong> (1.8 m between two
-chunks of the test data), with a small local deformation.
-<code><a href="../reference/align_mosaics.html">align_mosaics()</a></code> brings all the chunks onto one geometry, to
-about the precision of AROSICS at 0.5 m (5 to 8 cm)
-(<code><a href="../articles/Align-orthomosaics.html">vignette("Align-orthomosaics")</a></code>). So:</p>
-<ul>
-<li>
-<strong>more dates per chunk</strong>: more dates consistent at 2
-cm, fewer chunk boundaries to correct; but more memory and a longer SfM
-per chunk (the matching grows faster than the number of images), and a
-failed chunk costs more;</li>
-<li>
-<strong>fewer dates per chunk</strong>: lighter chunks, more
-boundaries left to <code><a href="../reference/align_mosaics.html">align_mosaics()</a></code>.</li>
-</ul>
-<p>The default, <code>chunk_size = 10</code>, suits sites of a few
-hundred images per date on a computer with 32 GB or more.
-<!-- to complete with the long-series test (30 dates in 2 and 3 chunks): time and memory per chunk, alignment left
-between chunks --></p>
-</div>
-<div class="section level3">
-<h3 id="make-the-plan-and-look-at-it">Make the plan and look at it<a class="anchor" aria-label="anchor" href="#make-the-plan-and-look-at-it"></a>
-</h3>
-<p><code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code> makes the plan itself the first time,
-with <code><a href="../reference/plan_mosaics.html">plan_mosaics()</a></code>. To see it before processing anything,
-run <code><a href="../reference/plan_mosaics.html">plan_mosaics()</a></code> with the same <code>out_dir</code>:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plan_mosaics.html">plan_mosaics</a></span><span class="op">(</span><span class="va">flights_dir</span>, <span class="va">out_dir</span>, chunk_size <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></code></pre></div>
-<pre><code>30 dates (9120 images) in 2 chunks; plan: D:/bouamir/2_mosaics/plan.csv
-  main drone: 30 dates, 9120 images, 2 chunk(s)
-  dates per chunk: 15 to 15</code></pre>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># images and period of each chunk</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">n_images</span> <span class="op">~</span> <span class="va">chunk</span>, <span class="va">plan</span>, <span class="va">sum</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">plan</span><span class="op">$</span><span class="va">date</span>, <span class="va">plan</span><span class="op">$</span><span class="va">chunk</span>, <span class="va">range</span><span class="op">)</span></span>
-<span><span class="co"># dates per chunk and year</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">plan</span><span class="op">$</span><span class="va">chunk</span>, <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">plan</span><span class="op">$</span><span class="va">date</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><code>plan.csv</code> has one row per flight folder:
-<code>chunk</code>, <code>epoch</code> (name of the mosaic),
-<code>date</code>, <code>drone</code>, <code>folder</code>,
-<code>n_images</code>. <code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code> then follows it
-(its <code>chunk_size</code> is only used when there is no plan
-yet).</p>
-<p>How the dates are shared out:</p>
-<ul>
-<li>
-<strong>Chunks of even sizes</strong>: the number of chunks is
-<code>ceiling(dates / chunk_size)</code>, and the dates are shared
-evenly between them. 30 dates with <code>chunk_size = 10</code> give 3
-chunks of 10; with <code>chunk_size = 12</code>, also 3 chunks of 10
-(not 12 + 12 + 6); with <code>chunk_size = 15</code>, 2 chunks of
-15.</li>
-<li>
-<strong>Random order</strong> (default,
-<code>order = "random"</code>, the same plan for the same
-<code>seed</code>): each chunk takes dates from the whole series (all
-seasons, all years). Every chunk then faces the same variety of
-conditions (leaves, light, haze), and each season is covered by several
-chunks, which helps <code><a href="../reference/align_mosaics.html">align_mosaics()</a></code>: consecutive dates
-often belong to different chunks, and every chunk boundary is measured
-between dates close in time.</li>
-<li>
-<strong>Chronological order</strong>
-(<code>order = "chronological"</code>): chunks of consecutive dates (the
-10 first, the 10 next…). The mosaics of a period are consistent at 2 cm,
-but the chunks meet at few dates, and a chunk of the dry season only may
-match less well.</li>
-<li>
-<strong>One drone per chunk</strong> (default): different cameras in
-one block degrade the colour calibration and the matching. The dates of
-each drone are planned separately (<code>split_drones = FALSE</code>:
-mixed chunks, with a warning).</li>
-</ul>
-</div>
-<div class="section level3">
-<h3 id="change-the-plan">Change the plan<a class="anchor" aria-label="anchor" href="#change-the-plan"></a>
-</h3>
-<p>The plan is a CSV file: it can be edited (in R or a spreadsheet)
-<strong>before the chunks concerned are processed</strong>.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out_dir</span>, <span class="st">"plan.csv"</span><span class="op">)</span>, colClasses <span class="op">=</span> <span class="st">"character"</span><span class="op">)</span></span>
-<span><span class="va">plan</span><span class="op">$</span><span class="va">chunk</span><span class="op">[</span><span class="va">plan</span><span class="op">$</span><span class="va">epoch</span> <span class="op">==</span> <span class="st">"20230105"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"chunk_002"</span>          <span class="co"># move a date to another chunk</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">plan</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out_dir</span>, <span class="st">"plan.csv"</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<ul>
-<li>
-<strong>Another chunk size</strong> for dates not processed yet:
-<code>plan_mosaics(flights_dir, out_dir, chunk_size = 8,   overwrite = TRUE)</code>
-plans all the dates again. Do it before the first run; afterwards, edit
-the rows of the chunks not processed yet instead, so that the plan keeps
-saying which chunk each mosaic comes from (<code><a href="../reference/align_mosaics.html">align_mosaics()</a></code>
-uses it).</li>
-<li>
-<strong>Some chunks only</strong>:
-<code>generate_mosaics(flights_dir, out_dir, chunks = c("chunk_001", "chunk_002"))</code>.</li>
-<li>
-<strong>Two computers</strong>: make the plan once, copy
-<code>plan.csv</code> into the <code>out_dir</code> of each computer,
-and give each its chunks (<code>chunks = ...</code>). Then put all the
-mosaics in one <code>orthomosaics</code> folder, next to the same
-<code>plan.csv</code>, for <code><a href="../reference/align_mosaics.html">align_mosaics()</a></code>.</li>
-</ul>
-</div>
-<div class="section level3">
-<h3 id="new-flights">New flights<a class="anchor" aria-label="anchor" href="#new-flights"></a>
-</h3>
-<p>When the plan exists, its chunks are kept as they are, and the new
-dates are planned in <strong>new chunks</strong> (in the random order,
-of even sizes up to <code>chunk_size</code>). A new folder of a date
-already planned (a second part of the site, for example) joins the chunk
-of that date; if the mosaic of that date is already made, it is not made
-again: delete it from <code>orthomosaics</code> to have its chunk
-processed again with the new images.</p>
-<p>A single new date makes a chunk of one date: its mosaic is made and
-aligned like the others, but without the 2 cm consistency of Time-SIFT
-with other dates. For a series that grows by one flight at a time, it is
-better to wait for a few new dates (3 to 5) before running
-<code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code> again.</p>
-</div>
 </div>
 <div class="section level2">
 <h2 id="large-sites-on-one-computer">7. Large sites on one computer<a class="anchor" aria-label="anchor" href="#large-sites-on-one-computer"></a>
@@ -466,8 +469,9 @@ several times; <code>stage_dir = "E:/stage"</code> copies the images
 there, and deletes them when its mosaics are made. An interrupted chunk
 keeps them: the images already copied are not copied again.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="st">"X:/drone/Mbalmayo"</span>, <span class="st">"E:/Mbalmayo/mosaics"</span>, stage_dir <span class="op">=</span> <span class="st">"E:/Mbalmayo/stage"</span>,</span>
-<span>                 tmp_dir <span class="op">=</span> <span class="st">"E:/Mbalmayo/stage/tmp"</span>, chunks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"chunk_001"</span>, <span class="st">"chunk_002"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plan_mosaics.html">plan_mosaics</a></span><span class="op">(</span><span class="st">"X:/drone/Mbalmayo"</span>, <span class="st">"E:/Mbalmayo/mosaics"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span>, stage_dir <span class="op">=</span> <span class="st">"E:/Mbalmayo/stage"</span>, tmp_dir <span class="op">=</span> <span class="st">"E:/Mbalmayo/stage/tmp"</span>,</span>
+<span>                 chunks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"chunk_001"</span>, <span class="st">"chunk_002"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </li>
 <li><p><strong>Processors and memory</strong>: with
 <code>n_cores = "auto"</code>, ODM uses the processors minus a few left
@@ -587,8 +591,8 @@ differences are documented in
 <code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code>, documented in
 <code><a href="../reference/generate_mosaics.html">?generate_mosaics</a></code>, for example:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">flights_dir</span>, <span class="va">out_dir</span>, keep_dem <span class="op">=</span> <span class="cn">TRUE</span>, tmp_dir <span class="op">=</span> <span class="st">"E:/tmp"</span>,</span>
-<span>                 chunk_size <span class="op">=</span> <span class="fl">8</span>, keypoint_limit <span class="op">=</span> <span class="fl">20000</span>, calibrate_col_by <span class="op">=</span> <span class="st">"date"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span>, keep_dem <span class="op">=</span> <span class="cn">TRUE</span>, tmp_dir <span class="op">=</span> <span class="st">"E:/tmp"</span>, keypoint_limit <span class="op">=</span> <span class="fl">20000</span>,</span>
+<span>                 calibrate_col_by <span class="op">=</span> <span class="st">"date"</span><span class="op">)</span></span></code></pre></div>
 <p>A misspelt option is an error, not silently ignored. All the options
 and their default values are listed in
 <code><a href="../reference/generate_mosaics.html">?generate_mosaics</a></code>.</p>

@@ -126,7 +126,7 @@
 <div class="section level2">
 <h2 id="a-typical-run">A typical run<a class="anchor" aria-label="anchor" href="#a-typical-run"></a>
 </h2>
-<p>The flights of a site are in one folder, one subfolder per flight, named with its date: <code>RGB_20250115</code>, <code>RGB_20250129</code>… (see below). The five steps:</p>
+<p>The flights of a site are in one folder, one subfolder per flight, named with its date: <code>RGB_20250115</code>, <code>RGB_20250129</code>… (see below). The six steps:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://umr-amap.github.io/canobsR/">canobsR</a></span><span class="op">)</span></span>
 <span><span class="va">flights</span> <span class="op">&lt;-</span> <span class="st">"D:/my_site/1_flights"</span>        <span class="co"># one folder per flight</span></span>
@@ -136,11 +136,13 @@
 <span><span class="va">chk</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/check_flights.html">check_flights</a></span><span class="op">(</span><span class="va">flights</span><span class="op">)</span></span>
 <span><span class="co"># 2. settings for this computer and these data</span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/suggest_settings.html">suggest_settings</a></span><span class="op">(</span><span class="va">flights</span>, out_dir <span class="op">=</span> <span class="va">out</span><span class="op">)</span></span>
-<span><span class="co"># 3. orthomosaics, chunk by chunk (Time-SIFT)</span></span>
-<span><span class="fu"><a href="reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">flights</span>, <span class="va">out</span>, settings <span class="op">=</span> <span class="va">s</span><span class="op">)</span></span>
-<span><span class="co"># 4. co-registration of the chunks</span></span>
+<span><span class="co"># 3. plan of the chunks of dates (plan.csv): look at it, edit it if needed</span></span>
+<span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/plan_mosaics.html">plan_mosaics</a></span><span class="op">(</span><span class="va">flights</span>, <span class="va">out</span>, settings <span class="op">=</span> <span class="va">s</span><span class="op">)</span></span>
+<span><span class="co"># 4. orthomosaics, chunk by chunk (Time-SIFT)</span></span>
+<span><span class="fu"><a href="reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span>, settings <span class="op">=</span> <span class="va">s</span><span class="op">)</span></span>
+<span><span class="co"># 5. co-registration of the chunks</span></span>
 <span><span class="fu"><a href="reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"orthomosaics"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"aligned"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># 5. 50 cm mosaics and spectral indices</span></span>
+<span><span class="co"># 6. 50 cm mosaics and spectral indices</span></span>
 <span><span class="fu"><a href="reference/aggregate_mosaics.html">aggregate_mosaics</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"aligned"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"mosaics_50cm"</span><span class="op">)</span>,</span>
 <span>                  indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCC"</span>, <span class="st">"VARI"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <ol style="list-style-type: decimal">
@@ -149,7 +151,9 @@
 <li>
 <code><a href="reference/suggest_settings.html">suggest_settings()</a></code> measures the computer (processors, memory, GPU, disk) and the data (dates, images per date), estimates time, memory and disk for several chunk sizes, and suggests the settings.</li>
 <li>
-<code><a href="reference/generate_mosaics.html">generate_mosaics()</a></code> plans the chunks of dates (<code>plan.csv</code>) and makes one orthomosaic per date with Time-SIFT, chunk by chunk. It can stop and resume: the mosaics already made are kept.</li>
+<code><a href="reference/plan_mosaics.html">plan_mosaics()</a></code> shares the dates in chunks (10 dates by default, spread over the whole series) and writes the plan in <code>plan.csv</code>. The plan can be edited in R or in a spreadsheet, or made by hand, before processing.</li>
+<li>
+<code><a href="reference/generate_mosaics.html">generate_mosaics()</a></code> makes one orthomosaic per date with Time-SIFT, chunk by chunk of the plan. It can stop and resume: the mosaics already made are kept.</li>
 <li>
 <code><a href="reference/align_mosaics.html">align_mosaics()</a></code> co-registers the mosaics of all the chunks on one geometry (AROSICS, one transformation per chunk).</li>
 <li>
