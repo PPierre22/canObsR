@@ -290,9 +290,25 @@ and checks the GPU. To install it by hand:
 <code>canobs_setup(odm_path = "D:/ODM/run.bat")</code> if it is not in
 <code>C:/ODM</code>).</p>
 </li>
-<li><p><strong>Linux / macOS</strong>: ODM runs with <a href="https://docs.docker.com/get-docker/" class="external-link">docker</a>
-(<code>generate_mosaics(..., odm_runner = "docker")</code>), or natively
-on Linux (<code>odm_path = ".../run.sh"</code>).</p></li>
+<li>
+<p><strong>Linux</strong> (Ubuntu 24.04, 21.04 or 20.04, the
+versions ODM supports): ODM is compiled on the computer, in
+<code>~/ODM</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_install_odm.html">canobs_install_odm</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>It downloads the source of ODM 3.6.2 and runs its script
+<code>configure.sh</code>, which installs system libraries with
+<code>sudo</code> (your administrator password) and compiles ODM:
+<strong>1 to 2 hours</strong>, about 15 GB. In RStudio, where the
+password cannot be asked, it prints the command to run in a terminal
+(<code>cd ~/ODM &amp;&amp; bash configure.sh install</code>); run
+<code><a href="../reference/canobs_install_odm.html">canobs_install_odm()</a></code> again afterwards to record ODM. The
+dense matching uses the NVIDIA GPU only if the CUDA toolkit was
+installed before; otherwise it runs on the processor. ODM already
+compiled elsewhere: <code>canobs_setup(odm_path = ".../run.sh")</code>.
+Other distributions, and macOS: ODM runs with <a href="https://docs.docker.com/get-docker/" class="external-link">docker</a>
+(<code>generate_mosaics(..., odm_runner = "docker")</code>).</p>
+</li>
 </ul>
 <p><strong>NVIDIA GPU (Windows)</strong>: the Windows installer of ODM
 contains a dummy <code>nvcuda.dll</code> that hides the NVIDIA driver,
@@ -312,7 +328,7 @@ the depth maps are computed and prints a warning that cannot be missed
 if it stays idle (<code>ODM IS NOT USING THE NVIDIA GPU</code>); the
 processing goes on, on the processor (3 to 10 times slower). Then, ODM
 stopped:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_check_odm_gpu.html">canobs_check_odm_gpu</a></span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/projects"</span><span class="op">)</span></span></code></pre></div>
 <p>runs the dense matching for a few minutes with all its messages and
 says whether the GPU is used, and why not. Frequent causes, seen on our
@@ -351,7 +367,7 @@ in a terminal (memory used and <code>GPU-Util</code>), or
 Metashape Professional with a <strong>2.x licence activated on the
 computer</strong> (in the application: <em>Help &gt; Activate
 product</em>), and its Python module in the environment of canobsR:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_install_metashape.html">canobs_install_metashape</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>It downloads the Python module of Metashape (2.3.2 by default, ~150
 MB), installs it and checks that the licence is activated. A 2.x licence
@@ -360,7 +376,7 @@ application. If no licence is activated, it says so in a frame that
 cannot be missed, <code><a href="https://ppierre22.github.io/canObsR/">library(canobsR)</a></code> reminds it, and
 <code>generate_mosaics(engine = "metashape")</code> stops before
 starting. To activate it:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_activate_metashape.html">canobs_activate_metashape</a></span><span class="op">(</span><span class="st">"XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"</span><span class="op">)</span>     <span class="co"># licence key (node-locked)</span></span>
 <span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_activate_metashape.html">canobs_activate_metashape</a></span><span class="op">(</span>server <span class="op">=</span> <span class="st">"27000@licences.my-lab.fr"</span><span class="op">)</span>  <span class="co"># or licence server (floating)</span></span></code></pre></div>
 <p>The key is sent to Agisoft (internet access to agisoft.com needed)
@@ -374,14 +390,14 @@ canobsR). Without internet access to agisoft.com: download the
 <div class="section level2">
 <h2 id="check-the-installation">6. Check the installation<a class="anchor" aria-label="anchor" href="#check-the-installation"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_sitrep.html">canobs_sitrep</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>prints what is installed and checks that it still works (it installs
 nothing). <strong>Copy its output, and the log file it names, in any bug
 report</strong> (<a href="https://github.com/PPierre22/canObsR/issues" class="external-link uri">https://github.com/PPierre22/canObsR/issues</a>).</p>
 <p>A first real test, on a folder of drone images (one subfolder per
 date, e.g. <code>RGB_20250101</code>):</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">chk</span> <span class="op">&lt;-</span> <span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/check_flights.html">check_flights</a></span><span class="op">(</span><span class="st">"D:/my_data/rawData"</span><span class="op">)</span>   <span class="co"># reads the EXIF of the images, changes nothing</span></span>
 <span><span class="va">chk</span><span class="op">$</span><span class="va">folders</span></span></code></pre></div>
 </div>
@@ -455,7 +471,7 @@ environment from scratch. Otherwise, open an issue with the output of
 <div class="section level2">
 <h2 id="uninstall">Uninstall<a class="anchor" aria-label="anchor" href="#uninstall"></a>
 </h2>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_uninstall.html">canobs_uninstall</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># environment, Miniforge and ODM if installed by canobsR, configuration (asks)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/remove.packages.html" class="external-link">remove.packages</a></span><span class="op">(</span><span class="st">"canobsR"</span><span class="op">)</span>    <span class="co"># then, in a new R session</span></span></code></pre></div>
 <p>A conda or an ODM that existed before canobsR is kept, as well as the
