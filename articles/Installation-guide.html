@@ -148,7 +148,10 @@ canobspy</td>
 <a href="https://opendronemap.org" class="external-link">OpenDroneMap</a> (ODM)</td>
 <td>
 <code>generate_mosaics(engine = "odm")</code>, the default</td>
-<td>you (installer), detected by <code><a href="../reference/canobs_setup.html">canobs_setup()</a></code>
+<td>
+<code><a href="../reference/canobs_install_odm.html">canobs_install_odm()</a></code> (Windows: installer, a few
+minutes; Linux: compiled, 1-2 h); an ODM already installed is detected
+by <code><a href="../reference/canobs_setup.html">canobs_setup()</a></code>
 </td>
 </tr>
 <tr class="odd">
@@ -274,22 +277,22 @@ installed canobsR.</li>
 <div class="section level2">
 <h2 id="install-opendronemap-default-photogrammetry-engine">4. Install OpenDroneMap (default photogrammetry engine)<a class="anchor" aria-label="anchor" href="#install-opendronemap-default-photogrammetry-engine"></a>
 </h2>
-<ul>
-<li>
-<p><strong>Windows</strong>: <code><a href="../reference/canobs_setup.html">canobs_setup()</a></code> offers to
-install it; otherwise, at any time:</p>
+<p>ODM is needed to make mosaics; <code><a href="../reference/canobs_setup.html">canobs_setup()</a></code> does not
+install it by itself (on Windows, in an interactive session, it only
+offers to). Install it with:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_install_odm.html">canobs_install_odm</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>It downloads the installer of the version of ODM used to test canobsR
-(3.6.2, 245 MB), installs it in <code>C:/ODM</code> without
-administrator rights (Windows may ask permission to install the
-Microsoft Visual C++ libraries: accept), records it in the configuration
-and checks the GPU. To install it by hand:
-<code>ODM_Setup_x.y.z.exe</code> from <a href="https://github.com/OpenDroneMap/ODM/releases" class="external-link uri">https://github.com/OpenDroneMap/ODM/releases</a>, then
+<p>If ODM is already installed, it says so and records it.</p>
+<ul>
+<li><p><strong>Windows</strong>: it downloads the installer of the
+version of ODM used to test canobsR (3.6.2, 245 MB), installs it in
+<code>C:/ODM</code> without administrator rights (Windows may ask
+permission to install the Microsoft Visual C++ libraries: accept),
+records it in the configuration and checks the GPU. To install it by
+hand: <code>ODM_Setup_x.y.z.exe</code> from <a href="https://github.com/OpenDroneMap/ODM/releases" class="external-link uri">https://github.com/OpenDroneMap/ODM/releases</a>, then
 <code><a href="../reference/canobs_setup.html">canobs_setup()</a></code> again (or
 <code>canobs_setup(odm_path = "D:/ODM/run.bat")</code> if it is not in
-<code>C:/ODM</code>).</p>
-</li>
+<code>C:/ODM</code>).</p></li>
 <li>
 <p><strong>Linux</strong> (Ubuntu 24.04, 21.04 or 20.04, the
 versions ODM supports, or a system built on them: Linux Mint 22 or 20,
@@ -406,11 +409,18 @@ canobsR). Without internet access to agisoft.com: download the
 <p>prints what is installed and checks that it still works (it installs
 nothing). <strong>Copy its output, and the log file it names, in any bug
 report</strong> (<a href="https://github.com/PPierre22/canObsR/issues" class="external-link uri">https://github.com/PPierre22/canObsR/issues</a>).</p>
-<p>A first real test, on a folder of drone images (one subfolder per
-date, e.g. <code>RGB_20250101</code>):</p>
+<p>A first real test, on the <strong>test data</strong> of canobsR: 3
+flights over the same forest (133 images), on <a href="https://zenodo.org/records/14748367" class="external-link">Zenodo</a> (<a href="https://zenodo.org/records/14748367/files/canObsR_data.zip?download=1" class="external-link">download
+canObsR_data.zip</a>). Unzip it, then:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">chk</span> <span class="op">&lt;-</span> <span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/check_flights.html">check_flights</a></span><span class="op">(</span><span class="st">"D:/my_data/rawData"</span><span class="op">)</span>   <span class="co"># reads the EXIF of the images, changes nothing</span></span>
-<span><span class="va">chk</span><span class="op">$</span><span class="va">folders</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">flights</span> <span class="op">&lt;-</span> <span class="st">"C:/canobs_test/canObsR_data/1_my_drone_data"</span>      <span class="co"># the folder that contains the flight folders</span></span>
+<span><span class="va">chk</span> <span class="op">&lt;-</span> <span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/check_flights.html">check_flights</a></span><span class="op">(</span><span class="va">flights</span><span class="op">)</span>                         <span class="co"># reads the EXIF of the images, changes nothing</span></span>
+<span><span class="va">chk</span><span class="op">$</span><span class="va">folders</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/suggest_settings.html">suggest_settings</a></span><span class="op">(</span><span class="va">flights</span><span class="op">)</span>                        <span class="co"># settings for this computer</span></span>
+<span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/plan_mosaics.html">plan_mosaics</a></span><span class="op">(</span><span class="va">flights</span>, <span class="st">"C:/canobs_test/results"</span>, settings <span class="op">=</span> <span class="va">s</span><span class="op">)</span></span>
+<span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span>, settings <span class="op">=</span> <span class="va">s</span><span class="op">)</span>                  <span class="co"># 3 mosaics: 20 min to 2 h depending on the computer</span></span></code></pre></div>
+<p>With your own data: one subfolder per date,
+e.g. <code>RGB_20250101</code> (see the <a href="../index.html">README</a>).</p>
 </div>
 <div class="section level2">
 <h2 id="troubleshooting">Troubleshooting<a class="anchor" aria-label="anchor" href="#troubleshooting"></a>
