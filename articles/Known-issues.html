@@ -327,6 +327,47 @@ but gives a less detailed surface. A smaller chunk
 counts is the number of images of the date.</p>
 </div>
 <div class="section level3">
+<h3 id="odm-fails-in-mvs_texturing-exit-code-3221226505-0xc0000409-whoops-you-ran-out-of-memory">ODM fails in <code>mvs_texturing</code> (exit code
+<code>3221226505</code> = <code>0xC0000409</code>,
+<code>Whoops! You ran out of memory!</code>)<a class="anchor" aria-label="anchor" href="#odm-fails-in-mvs_texturing-exit-code-3221226505-0xc0000409-whoops-you-ran-out-of-memory"></a>
+</h3>
+<p><strong>Cause.</strong> The texturing of a large date (here 768
+images, on a server with 100 GB) ran out of memory while it blended the
+textures, after hours of dense matching.</p>
+<p><strong>Detected.</strong> The date is resumed from the stage that
+failed, with half of the threads (less memory). The depth maps and the
+point cloud are kept. (Before this correction, canobsR took it for a
+failure of the dense matching and computed the date again on the
+processor: about 4 hours lost.)</p>
+</div>
+<div class="section level3">
+<h3 id="missing_parts-in-the-summary-of-a-chunk-parts-of-the-area-not-reconstructed">
+<code>missing_parts</code> in the summary of a chunk: parts of the
+area not reconstructed<a class="anchor" aria-label="anchor" href="#missing_parts-in-the-summary-of-a-chunk-parts-of-the-area-not-reconstructed"></a>
+</h3>
+<p><strong>Cause.</strong> When the depth maps of a date do not fit in
+memory, ODM fuses them by parts (sub-scenes), and skips a part that
+fails (<code>Sub-scene ... could not be reconstructed, skipping</code>).
+The mosaic may then have a hole, or a smeared zone, where that part
+was.</p>
+<p><strong>What to do.</strong> Look at these mosaics. More virtual
+memory (Windows page file) lets ODM fuse the date at once.</p>
+<p><strong>Detected.</strong> canobsR counts the parts skipped per date,
+prints a warning and adds the column <code>missing_parts</code> to the
+summary of the chunk.</p>
+</div>
+<div class="section level3">
+<h3 id="odm-is-not-using-the-nvidia-gpu-for-a-large-date-then-fast-depth-maps">
+<code>ODM IS NOT USING THE NVIDIA GPU</code> for a large date, then
+fast depth maps<a class="anchor" aria-label="anchor" href="#odm-is-not-using-the-nvidia-gpu-for-a-large-date-then-fast-depth-maps"></a>
+</h3>
+<p>For the first minutes, OpenMVS chooses the neighbour views of each
+image on the processor, and the GPU is idle. For dates of more than
+about 500 images, this lasted longer than the 3 minutes after which
+canobsR warned. <strong>Corrected</strong>: the GPU is now judged only
+once the depth maps are being written.</p>
+</div>
+<div class="section level3">
 <h3 id="tiled-true-in-the-summary-of-a-chunk-dates-fused-by-parts">
 <code>tiled = TRUE</code> in the summary of a chunk: dates fused by
 parts<a class="anchor" aria-label="anchor" href="#tiled-true-in-the-summary-of-a-chunk-dates-fused-by-parts"></a>
