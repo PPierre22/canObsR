@@ -29,7 +29,7 @@ the configuration is saved: the next R sessions use it automatically.
 
 
 The full output, including conda's, is written to a log file (path printed at the start and in
-canobs_sitrep()): send it with any installation problem."><meta property="og:image" content="https://umr-amap.github.io/canobsR/logo.png"><!-- mathjax --><script src="file:///usr/share/javascript/mathjax/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
+canobs_sitrep()): send it with any installation problem."><meta property="og:image" content="https://ppierre22.github.io/canObsR/logo.png"><!-- mathjax --><script src="file:///usr/share/javascript/mathjax/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
 <![endif]--></head><body><p>
 
@@ -63,6 +63,7 @@ canobs_sitrep()): send it with any installation problem."><meta property="og:ima
     <a class="dropdown-item" href="../articles/Align-orthomosaics.html">Co-registration of a series of orthomosaics</a>
     <a class="dropdown-item" href="../articles/Aggregate-mosaics.html">Lighter mosaics and spectral indices</a>
     <a class="dropdown-item" href="../articles/canobspy-python.html">canobspy: the Python package</a>
+    <a class="dropdown-item" href="../articles/Known-issues.html">Known issues</a>
   </div>
 </li>
 <li class="active nav-item">
@@ -72,7 +73,7 @@ canobs_sitrep()): send it with any installation problem."><meta property="og:ima
         <input type="search" class="form-control me-sm-2" aria-label="Toggle navigation" name="search-input" data-search-index="../search.json" id="search-input" placeholder="Search for" autocomplete="off"></form>
 
       <ul class="navbar-nav"><li class="nav-item">
-  <a class="external-link nav-link" href="https://github.com/umr-amap/canobsR/" aria-label="github">
+  <a class="external-link nav-link" href="https://github.com/PPierre22/canObsR/" aria-label="github">
     <span class="fab fa fab fa-github fa-lg"></span>
      
   </a>
@@ -85,7 +86,7 @@ canobs_sitrep()): send it with any installation problem."><meta property="og:ima
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Install, or check, everything canobsR needs outside R</h1>
-      <small class="dont-index">Source: <a href="https://github.com/umr-amap/canobsR/blob/HEAD/R/setup.R" class="external-link"><code>R/setup.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/PPierre22/canObsR/blob/HEAD/R/setup.R" class="external-link"><code>R/setup.R</code></a></small>
       <div class="d-none name"><code>canobs_setup.Rd</code></div>
     </div>
 
@@ -180,12 +181,13 @@ block the domains of Anaconda), try the mirror of conda-forge at <code>repo.pref
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span>
-<span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu">canobs_setup</span><span class="op">(</span><span class="op">)</span>                                  <span class="co"># first installation, or check</span></span>
-<span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu">canobs_setup</span><span class="op">(</span>odm_path <span class="op">=</span> <span class="st">"D:/ODM/run.bat"</span><span class="op">)</span>        <span class="co"># ODM installed elsewhere than C:/ODM</span></span>
-<span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu">canobs_setup</span><span class="op">(</span>conda <span class="op">=</span> <span class="st">"miniforge"</span><span class="op">)</span>               <span class="co"># ignore the conda already installed</span></span>
-<span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="canobs_sitrep.html">canobs_sitrep</a></span><span class="op">(</span><span class="op">)</span>                                 <span class="co"># diagnosis, to send with a bug report</span></span>
-<span><span class="op">}</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu">canobs_setup</span><span class="op">(</span><span class="op">)</span>                                  <span class="co"># first installation, or check</span></span></span>
+<span class="r-in"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu">canobs_setup</span><span class="op">(</span>odm_path <span class="op">=</span> <span class="st">"D:/ODM/run.bat"</span><span class="op">)</span>        <span class="co"># ODM installed elsewhere than C:/ODM</span></span></span>
+<span class="r-in"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu">canobs_setup</span><span class="op">(</span>conda <span class="op">=</span> <span class="st">"miniforge"</span><span class="op">)</span>               <span class="co"># ignore the conda already installed</span></span></span>
+<span class="r-in"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="canobs_sitrep.html">canobs_sitrep</a></span><span class="op">(</span><span class="op">)</span>                                 <span class="co"># diagnosis, to send with a bug report</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc"><h2>On this page</h2>
     </nav></aside></div>

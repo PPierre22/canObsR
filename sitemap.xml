@@ -1,87 +1,90 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://umr-amap.github.io/canobsR/404.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/404.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/LICENSE-text.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/LICENSE-text.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/LICENSE.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/LICENSE.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/articles/Aggregate-mosaics.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/articles/Aggregate-mosaics.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/articles/Align-orthomosaics.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/articles/Align-orthomosaics.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/articles/Generate-orthomosaics.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/articles/Generate-orthomosaics.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/articles/Installation-guide.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/articles/Installation-guide.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/articles/canobspy-python.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/articles/Known-issues.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/articles/index.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/articles/canobspy-python.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/authors.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/articles/index.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/index.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/authors.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/aggregate_mosaics.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/index.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/align_mosaics.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/aggregate_mosaics.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/canobs_activate_metashape.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/align_mosaics.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/canobs_check_odm_gpu.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/canobs_activate_metashape.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/canobs_config.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/canobs_check_odm_gpu.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/canobs_install_metashape.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/canobs_config.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/canobs_install_odm.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/canobs_install_metashape.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/canobs_setup.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/canobs_install_odm.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/canobs_sitrep.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/canobs_setup.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/canobs_uninstall.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/canobs_sitrep.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/check_flights.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/canobs_uninstall.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/check_odm_epochs.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/check_flights.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/generate_mosaics.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/check_odm_epochs.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/index.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/generate_mosaics.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/plan_mosaics.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/index.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/rgb_indices.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/plan_mosaics.html</loc>
   </url>
   <url>
-    <loc>https://umr-amap.github.io/canobsR/reference/suggest_settings.html</loc>
+    <loc>https://ppierre22.github.io/canObsR/reference/rgb_indices.html</loc>
+  </url>
+  <url>
+    <loc>https://ppierre22.github.io/canObsR/reference/suggest_settings.html</loc>
   </url>
 </urlset>
