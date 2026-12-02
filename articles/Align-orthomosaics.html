@@ -107,20 +107,103 @@ al. 2017).</p>
 <div class="section level2">
 <h2 id="how-it-works">How it works<a class="anchor" aria-label="anchor" href="#how-it-works"></a>
 </h2>
+<p>Two choices: <strong>how</strong> each mosaic is corrected
+(<code>method</code>: local or global) and <strong>on what</strong>
+(<code>mode</code>: the reference, see the three modes below).</p>
 <p>For each mosaic (the <em>target</em>):</p>
 <ol style="list-style-type: decimal">
-<li>a <strong>reference</strong> is chosen (see the three modes below),
+<li>a <strong>reference</strong> is chosen (<code>mode</code>),
 aggregated to 0.5 m and converted to grey (mean of the RGB bands; the
 white background is ignored). At 5 cm the result is practically the
 same, many times slower;</li>
-<li>AROSICS measures the shift between the target and the reference on a
-<strong>grid of tie points</strong> (one every 200 pixels of the target,
-i.e. 10 m at 5 cm), by correlation of 200 x 200 pixel windows, and
-removes the unreliable points;</li>
-<li>the shifts, interpolated between the points, are <strong>applied to
-the whole target</strong>, at its own resolution: the aligned mosaic is
-written in <code>out_dir</code>, with the same file name.</li>
+<li>AROSICS measures the shift between the target and the reference
+(<code>method</code>):
+<ul>
+<li>
+<code>"local"</code> (default): on a <strong>grid of tie
+points</strong> (one every 200 pixels of the target, i.e. 10 m at 5 cm),
+by correlation of 200 x 200 pixel windows, and removes the unreliable
+points;</li>
+<li>
+<code>"global"</code>: <strong>one shift</strong> for the whole
+mosaic, by correlation of a single 512 x 512 pixel window of the
+reference (256 m at 0.5 m), at the centre of the overlap or at
+<code>window_pos</code>;</li>
+</ul>
+</li>
+<li>the correction is applied to the whole target, at its own
+resolution, and the aligned mosaic is written in <code>out_dir</code>
+with the same file name:
+<ul>
+<li>
+<code>"local"</code>: the shifts, interpolated between the points,
+<strong>warp</strong> the target (resampled);</li>
+<li>
+<code>"global"</code>: the target is <strong>moved</strong> as a
+whole (its origin changes; the pixels are not resampled).</li>
+</ul>
+</li>
 </ol>
+</div>
+<div class="section level2">
+<h2 id="local-or-global">Local or global?<a class="anchor" aria-label="anchor" href="#local-or-global"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th></th>
+<th>
+<code>method = "local"</code> (default)</th>
+<th><code>method = "global"</code></th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Corrects</td>
+<td>a shift that varies across the site: tilt, bowl shape, parts of a
+chunk placed by GPS</td>
+<td>one shift for the whole mosaic</td>
+</tr>
+<tr class="even">
+<td>Mosaic</td>
+<td>warped and resampled</td>
+<td>moved only, pixels unchanged</td>
+</tr>
+<tr class="odd">
+<td>Needs</td>
+<td>texture over the whole site (<code>min_points</code> reliable tie
+points)</td>
+<td>texture in one window</td>
+</tr>
+<tr class="even">
+<td>Speed</td>
+<td>minutes per measure (many windows)</td>
+<td>seconds</td>
+</tr>
+<tr class="odd">
+<td>Journal</td>
+<td>
+<code>n_points</code>, median shift</td>
+<td>
+<code>reliability</code> (%), shift</td>
+</tr>
+</tbody>
+</table>
+<p>Between Time-SIFT chunks, or between drones, the difference is rarely
+a pure translation: the SfM of each chunk has its own small
+deformations, so <code>"local"</code> is the default.
+<code>"global"</code> is enough when the mosaics are only offset (GPS of
+the drone), when the site has too little texture for a grid of tie
+points, or to avoid any resampling. Both can be compared on the same
+series in two <code>out_dir</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned"</span><span class="op">)</span>                       <span class="co"># local</span></span>
+<span><span class="fu"><a href="../reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned_global"</span>, method <span class="op">=</span> <span class="st">"global"</span><span class="op">)</span></span></code></pre></div>
+<p>Run again in the same <code>out_dir</code> with the other method, the
+mosaics are aligned again.</p>
 </div>
 <div class="section level2">
 <h2 id="one-transformation-per-chunk">One transformation per chunk<a class="anchor" aria-label="anchor" href="#one-transformation-per-chunk"></a>
@@ -149,7 +232,7 @@ gives the plan when it is elsewhere.</p>
 <h2 id="mode-previous-each-date-on-the-one-before-default">Mode <code>"previous"</code>: each date on the one before
 (default)<a class="anchor" aria-label="anchor" href="#mode-previous-each-date-on-the-one-before-default"></a>
 </h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ppierre22.github.io/canObsR/">canobsR</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned"</span><span class="op">)</span></span></code></pre></div>
 <p>The mosaics are taken in chronological order (date in the file name;
@@ -165,14 +248,14 @@ light).</p>
 <p>To bring the series onto an external reference (for example an
 orthophoto with ground control points), give it: the first mosaic is
 then aligned on it, and the others follow.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned"</span>,</span>
 <span>              reference <span class="op">=</span> <span class="st">"D:/bouamir/reference/ortho_gcp_2022.tif"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="mode-fixed-all-the-dates-on-one-reference">Mode <code>"fixed"</code>: all the dates on one reference<a class="anchor" aria-label="anchor" href="#mode-fixed-all-the-dates-on-one-reference"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned_lidar"</span>,</span>
 <span>              mode <span class="op">=</span> <span class="st">"fixed"</span>, reference <span class="op">=</span> <span class="st">"D:/bouamir/lidar/canopy_model_2022.tif"</span><span class="op">)</span></span></code></pre></div>
 <p>Each mosaic is aligned directly on the same reference, so errors
@@ -185,7 +268,7 @@ different (season, resolution).</p>
 <div class="section level2">
 <h2 id="mode-nearest-a-set-of-dated-references">Mode <code>"nearest"</code>: a set of dated references<a class="anchor" aria-label="anchor" href="#mode-nearest-a-set-of-dated-references"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned_refs"</span>,</span>
 <span>              mode <span class="op">=</span> <span class="st">"nearest"</span>, reference <span class="op">=</span> <span class="st">"D:/bouamir/references"</span><span class="op">)</span></span></code></pre></div>
 <p><code>reference</code> is a folder of rasters with a date in their
@@ -203,7 +286,7 @@ of each measure: position, shift, reliability), <code>transforms/</code>
 (the shifts measured, applied to the other mosaics of the chunk) and
 <code>_references/</code> (the grey 0.5 m references, kept to save time
 when running again).</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">j</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"D:/bouamir/3_aligned/align_journal.csv"</span><span class="op">)</span></span>
 <span><span class="va">j</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"epoch"</span>, <span class="st">"reference"</span>, <span class="st">"status"</span>, <span class="st">"n_points"</span>, <span class="st">"shift_x_m"</span>, <span class="st">"shift_y_m"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">j</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, <span class="st">"%Y%m%d"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">j</span><span class="op">$</span><span class="va">shift_x_m</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">j</span><span class="op">$</span><span class="va">shift_y_m</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>
@@ -249,12 +332,24 @@ to the largest mosaic</td>
 <tr class="odd">
 <td><code>grid_res</code></td>
 <td>200</td>
-<td>distance between tie points, pixels of the mosaic</td>
+<td>local: distance between tie points, pixels of the mosaic</td>
 </tr>
 <tr class="even">
 <td><code>window_size</code></td>
-<td>200</td>
-<td>size of the matching windows, pixels</td>
+<td>200 (local), 512 (global)</td>
+<td>size of the matching windows, pixels of the reference</td>
+</tr>
+<tr class="odd">
+<td><code>window_pos</code></td>
+<td>centre of the overlap</td>
+<td>global: <code>c(x, y)</code> centre of the matching window, map
+units of the reference</td>
+</tr>
+<tr class="even">
+<td><code>min_reliability</code></td>
+<td>50</td>
+<td>global: reliability of the shift (%) below which the mosaic
+fails</td>
 </tr>
 <tr class="odd">
 <td><code>max_shift</code></td>
@@ -282,7 +377,7 @@ for 300 ha at 5 cm); an argument of the function</td>
 <tr class="odd">
 <td><code>min_points</code></td>
 <td>10</td>
-<td>fewer reliable tie points: failure</td>
+<td>local: fewer reliable tie points, failure</td>
 </tr>
 <tr class="even">
 <td><code>epochs</code></td>

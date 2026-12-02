@@ -276,6 +276,13 @@ still be disturbed by them.</p>
 <code>~/ODM</code> (see the <a href="Installation-guide.html">installation guide</a>).</p>
 <ul>
 <li>
+<strong><code>Each download failed!</code> …
+<code>ceres-solver-2.0.0.tar.gz</code> … <code>404</code></strong>: the
+site of Ceres (a library compiled by ODM 3.6.2) no longer serves this
+archive. <strong>Detected:</strong> <code><a href="../reference/canobs_install_odm.html">canobs_install_odm()</a></code>
+takes the same version from the GitHub of Ceres. Run it again: the
+compilation resumes where it stopped.</li>
+<li>
 <strong><code>You are not on Ubuntu 21.04</code></strong>: the
 script of ODM compiles only on Ubuntu 20.04, 21.04 and 24.04 (not
 22.04). It reads the version with <code>lsb_release -r</code>, which
