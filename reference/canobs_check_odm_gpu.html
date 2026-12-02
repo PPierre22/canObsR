@@ -15,7 +15,7 @@ installing ODM on a new computer, once a first chunk has passed the alignment (S
 first: two programs on the GPU would disturb the test.
 Frequent causes of an unused GPU: ODM's dummy nvcuda.dll (renamed by canobs_setup()); a laptop in power saving
 mode or on battery (Windows: Settings &amp;gt; System &amp;gt; Power &amp;gt; &quot;Best performance&quot;, and the profile of the maker's
-software); a GPU without enough memory for the depth maps (then downscale_factor_depth_map = 4)."><meta property="og:image" content="https://umr-amap.github.io/canobsR/logo.png"><!-- mathjax --><script src="file:///usr/share/javascript/mathjax/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
+software); a GPU without enough memory for the depth maps (then downscale_factor_depth_map = 4)."><meta property="og:image" content="https://ppierre22.github.io/canObsR/logo.png"><!-- mathjax --><script src="file:///usr/share/javascript/mathjax/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
 <![endif]--></head><body><p>
 
@@ -49,6 +49,7 @@ software); a GPU without enough memory for the depth maps (then downscale_factor
     <a class="dropdown-item" href="../articles/Align-orthomosaics.html">Co-registration of a series of orthomosaics</a>
     <a class="dropdown-item" href="../articles/Aggregate-mosaics.html">Lighter mosaics and spectral indices</a>
     <a class="dropdown-item" href="../articles/canobspy-python.html">canobspy: the Python package</a>
+    <a class="dropdown-item" href="../articles/Known-issues.html">Known issues</a>
   </div>
 </li>
 <li class="active nav-item">
@@ -58,7 +59,7 @@ software); a GPU without enough memory for the depth maps (then downscale_factor
         <input type="search" class="form-control me-sm-2" aria-label="Toggle navigation" name="search-input" data-search-index="../search.json" id="search-input" placeholder="Search for" autocomplete="off"></form>
 
       <ul class="navbar-nav"><li class="nav-item">
-  <a class="external-link nav-link" href="https://github.com/umr-amap/canobsR/" aria-label="github">
+  <a class="external-link nav-link" href="https://github.com/PPierre22/canObsR/" aria-label="github">
     <span class="fab fa fab fa-github fa-lg"></span>
      
   </a>
@@ -71,7 +72,7 @@ software); a GPU without enough memory for the depth maps (then downscale_factor
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Does ODM use the NVIDIA GPU?</h1>
-      <small class="dont-index">Source: <a href="https://github.com/umr-amap/canobsR/blob/HEAD/R/gpu.R" class="external-link"><code>R/gpu.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/PPierre22/canObsR/blob/HEAD/R/gpu.R" class="external-link"><code>R/gpu.R</code></a></small>
       <div class="d-none name"><code>canobs_check_odm_gpu.Rd</code></div>
     </div>
 
@@ -113,9 +114,10 @@ OpenMVS about CUDA), <code>last_lines</code>, <code>gpus</code>.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span>
-<span><span class="fu">canobs_check_odm_gpu</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/projects"</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span><span class="fu">canobs_check_odm_gpu</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/projects"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc"><h2>On this page</h2>
     </nav></aside></div>

@@ -23,7 +23,7 @@ of mosaic pixels are no data (NaN).
 Output: out_dir/&amp;lt;mosaic name&amp;gt;_50cm.tif (_1m for 1 m, etc.), float32, one band per variable, named (R,
 G, B, GCC, ...). Mosaics already done are skipped: the function can be run again after new dates.
 
-"><meta property="og:image" content="https://umr-amap.github.io/canobsR/logo.png"><!-- mathjax --><script src="file:///usr/share/javascript/mathjax/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
+"><meta property="og:image" content="https://ppierre22.github.io/canObsR/logo.png"><!-- mathjax --><script src="file:///usr/share/javascript/mathjax/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
 <![endif]--></head><body><p>
 
@@ -57,6 +57,7 @@ G, B, GCC, ...). Mosaics already done are skipped: the function can be run again
     <a class="dropdown-item" href="../articles/Align-orthomosaics.html">Co-registration of a series of orthomosaics</a>
     <a class="dropdown-item" href="../articles/Aggregate-mosaics.html">Lighter mosaics and spectral indices</a>
     <a class="dropdown-item" href="../articles/canobspy-python.html">canobspy: the Python package</a>
+    <a class="dropdown-item" href="../articles/Known-issues.html">Known issues</a>
   </div>
 </li>
 <li class="active nav-item">
@@ -66,7 +67,7 @@ G, B, GCC, ...). Mosaics already done are skipped: the function can be run again
         <input type="search" class="form-control me-sm-2" aria-label="Toggle navigation" name="search-input" data-search-index="../search.json" id="search-input" placeholder="Search for" autocomplete="off"></form>
 
       <ul class="navbar-nav"><li class="nav-item">
-  <a class="external-link nav-link" href="https://github.com/umr-amap/canobsR/" aria-label="github">
+  <a class="external-link nav-link" href="https://github.com/PPierre22/canObsR/" aria-label="github">
     <span class="fab fa fab fa-github fa-lg"></span>
      
   </a>
@@ -79,7 +80,7 @@ G, B, GCC, ...). Mosaics already done are skipped: the function can be run again
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Lighter mosaics: coarser resolution and spectral indices</h1>
-      <small class="dont-index">Source: <a href="https://github.com/umr-amap/canobsR/blob/HEAD/R/aggregate.R" class="external-link"><code>R/aggregate.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/PPierre22/canObsR/blob/HEAD/R/aggregate.R" class="external-link"><code>R/aggregate.R</code></a></small>
       <div class="d-none name"><code>aggregate_mosaics.Rd</code></div>
     </div>
 
@@ -142,10 +143,11 @@ coordinates (r = R / (R + G + B), etc.).</p><table class="table table"><tr><td>N
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span>
-<span><span class="fu">aggregate_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/3_aligned"</span>, <span class="st">"D:/bouamir/4_mosaics_50cm"</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCC"</span>, <span class="st">"RCC"</span>, <span class="st">"BCC"</span>, <span class="st">"VARI"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/terra/man/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"D:/bouamir/4_mosaics_50cm"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>   <span class="co"># all dates, all bands</span></span>
-<span><span class="op">}</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span><span class="fu">aggregate_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/3_aligned"</span>, <span class="st">"D:/bouamir/4_mosaics_50cm"</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCC"</span>, <span class="st">"RCC"</span>, <span class="st">"BCC"</span>, <span class="st">"VARI"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/terra/man/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"D:/bouamir/4_mosaics_50cm"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>   <span class="co"># all dates, all bands</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc"><h2>On this page</h2>
     </nav></aside></div>

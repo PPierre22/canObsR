@@ -43,7 +43,7 @@ time. Each project is deleted once its mosaics are made (option keep_projects).
 
 
 Output folder: orthomosaics/ (one GeoTIFF per epoch, e.g. 20250101.tif, 20250115_Matrice4E.tif),
-dem/ (if keep_dem), plan.csv, journal.csv, settings.json, logs/, projects/ (during processing).'><meta property="og:image" content="https://umr-amap.github.io/canobsR/logo.png"><!-- mathjax --><script src="file:///usr/share/javascript/mathjax/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
+dem/ (if keep_dem), plan.csv, journal.csv, settings.json, logs/, projects/ (during processing).'><meta property="og:image" content="https://ppierre22.github.io/canObsR/logo.png"><!-- mathjax --><script src="file:///usr/share/javascript/mathjax/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
 <![endif]--></head><body><p>
 
@@ -77,6 +77,7 @@ dem/ (if keep_dem), plan.csv, journal.csv, settings.json, logs/, projects/ (duri
     <a class="dropdown-item" href="../articles/Align-orthomosaics.html">Co-registration of a series of orthomosaics</a>
     <a class="dropdown-item" href="../articles/Aggregate-mosaics.html">Lighter mosaics and spectral indices</a>
     <a class="dropdown-item" href="../articles/canobspy-python.html">canobspy: the Python package</a>
+    <a class="dropdown-item" href="../articles/Known-issues.html">Known issues</a>
   </div>
 </li>
 <li class="active nav-item">
@@ -86,7 +87,7 @@ dem/ (if keep_dem), plan.csv, journal.csv, settings.json, logs/, projects/ (duri
         <input type="search" class="form-control me-sm-2" aria-label="Toggle navigation" name="search-input" data-search-index="../search.json" id="search-input" placeholder="Search for" autocomplete="off"></form>
 
       <ul class="navbar-nav"><li class="nav-item">
-  <a class="external-link nav-link" href="https://github.com/umr-amap/canobsR/" aria-label="github">
+  <a class="external-link nav-link" href="https://github.com/PPierre22/canObsR/" aria-label="github">
     <span class="fab fa fab fa-github fa-lg"></span>
      
   </a>
@@ -99,7 +100,7 @@ dem/ (if keep_dem), plan.csv, journal.csv, settings.json, logs/, projects/ (duri
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Orthomosaics of a long series of drone flights</h1>
-      <small class="dont-index">Source: <a href="https://github.com/umr-amap/canobsR/blob/HEAD/R/mosaics.R" class="external-link"><code>R/mosaics.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/PPierre22/canObsR/blob/HEAD/R/mosaics.R" class="external-link"><code>R/mosaics.R</code></a></small>
       <div class="d-none name"><code>generate_mosaics.Rd</code></div>
     </div>
 
@@ -299,16 +300,17 @@ per date), from <code>logs/report_&lt;chunk&gt;.json</code>.</p></li>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span>
-<span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="plan_mosaics.html">plan_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/1_flights"</span>, <span class="st">"D:/bouamir/2_mosaics"</span><span class="op">)</span></span>
-<span><span class="va">plan</span>                                   <span class="co"># look at the chunks (edit them if needed)</span></span>
-<span><span class="fu">generate_mosaics</span><span class="op">(</span><span class="va">plan</span><span class="op">)</span></span>
-<span><span class="co"># after an interruption: the same command; after new flights: plan_mosaics() again, then generate_mosaics()</span></span>
-<span><span class="co"># a plan edited in a spreadsheet</span></span>
-<span><span class="fu">generate_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/plan.csv"</span><span class="op">)</span></span>
-<span><span class="co"># advanced options</span></span>
-<span><span class="fu">generate_mosaics</span><span class="op">(</span><span class="va">plan</span>, keep_dem <span class="op">=</span> <span class="cn">TRUE</span>, tmp_dir <span class="op">=</span> <span class="st">"E:/tmp"</span>, keypoint_limit <span class="op">=</span> <span class="fl">20000</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="plan_mosaics.html">plan_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/1_flights"</span>, <span class="st">"D:/bouamir/2_mosaics"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">plan</span>                                   <span class="co"># look at the chunks (edit them if needed)</span></span></span>
+<span class="r-in"><span><span class="fu">generate_mosaics</span><span class="op">(</span><span class="va">plan</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># after an interruption: the same command; after new flights: plan_mosaics() again, then generate_mosaics()</span></span></span>
+<span class="r-in"><span><span class="co"># a plan edited in a spreadsheet</span></span></span>
+<span class="r-in"><span><span class="fu">generate_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/plan.csv"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># advanced options</span></span></span>
+<span class="r-in"><span><span class="fu">generate_mosaics</span><span class="op">(</span><span class="va">plan</span>, keep_dem <span class="op">=</span> <span class="cn">TRUE</span>, tmp_dir <span class="op">=</span> <span class="st">"E:/tmp"</span>, keypoint_limit <span class="op">=</span> <span class="fl">20000</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+</code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc"><h2>On this page</h2>
     </nav></aside></div>
