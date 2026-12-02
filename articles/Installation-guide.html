@@ -324,15 +324,26 @@ GPU, nothing to do.</p>
 <p><code><a href="../reference/canobs_setup.html">canobs_setup()</a></code> checks that nothing hides the NVIDIA
 driver, but only a real computation shows whether ODM uses the GPU.
 During <code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code>, canobsR watches the GPU while
-the depth maps are computed and prints a warning that cannot be missed
-if it stays idle (<code>ODM IS NOT USING THE NVIDIA GPU</code>); the
-processing goes on, on the processor (3 to 10 times slower). Then, ODM
-stopped:</p>
+the depth maps are computed, and prints a warning that cannot be missed
+if it stays idle (<code>ODM IS NOT USING THE NVIDIA GPU</code>) or if
+OpenMVS fails on the GPU and ODM goes on on the processor
+(<code>OpenMVS FAILED ON THE GPU</code>; ODM itself does it silently).
+The processing goes on, on the processor (3 to 10 times slower). To know
+why, at any time, even during the run:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_check_odm_gpu.html">canobs_check_odm_gpu</a></span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/projects"</span><span class="op">)</span></span></code></pre></div>
-<p>runs the dense matching for a few minutes with all its messages and
-says whether the GPU is used, and why not. Frequent causes, seen on our
-computers:</p>
+<code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_check_odm_gpu.html">canobs_check_odm_gpu</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>In a few seconds, without running ODM, it checks the computer (NVIDIA
+driver, start of CUDA as ODM checks it, ODM’s dummy
+<code>nvcuda.dll</code>, power settings) and reads the logs of the last
+<code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code> (or of the <code>out_dir</code> given),
+date by date: GPU used, idle, or failed. It ends with the probable cause
+and what to do. <code>test = TRUE</code> also runs OpenMVS for a few
+minutes on a scene of the project, with all its messages: this needs a
+project that still exists, i.e. <code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code> paused
+during the depth maps of a date, or run with
+<code>keep_projects = TRUE</code> (canobsR empties the project of each
+date once its mosaic is made).</p>
+<p>Frequent causes, seen on our computers:</p>
 <ul>
 <li>
 <strong>laptop with the Windows energy saver on, or on
