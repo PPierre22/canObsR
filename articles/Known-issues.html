@@ -109,6 +109,23 @@ and names most of the problems below. The problems of the installation
 itself (download, proxy, certificates, conda) are in the <a href="Installation-guide.html#troubleshooting">installation
 guide</a>.</p>
 <div class="section level2">
+<h2 id="python-environment">Python environment<a class="anchor" aria-label="anchor" href="#python-environment"></a>
+</h2>
+<div class="section level3">
+<h3 id="condasslerror-during-canobs_setup">
+<code>CondaSSLError</code> during <code>canobs_setup()</code><a class="anchor" aria-label="anchor" href="#condasslerror-during-canobs_setup"></a>
+</h3>
+<p><strong>Cause.</strong> The network refuses or intercepts the
+connections to <code>conda.anaconda.org</code> (proxy, filtering of the
+institution). <strong>Detected.</strong> <code><a href="../reference/canobs_setup.html">canobs_setup()</a></code>
+tries again with the system certificates, then with the mirror
+<code>repo.prefix.dev</code>, which installed the environment on a Linux
+laptop where conda-forge gave these errors. If every source fails, see
+the <a href="Installation-guide.html#troubleshooting">installation
+guide</a>.</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="after-an-update-of-canobsr">After an update of canobsR<a class="anchor" aria-label="anchor" href="#after-an-update-of-canobsr"></a>
 </h2>
 <div class="section level3">
@@ -261,7 +278,13 @@ still be disturbed by them.</p>
 <li>
 <strong><code>You are not on Ubuntu 21.04</code></strong>: the
 script of ODM compiles only on Ubuntu 20.04, 21.04 and 24.04 (not
-22.04). Use docker on other distributions.</li>
+22.04). It reads the version with <code>lsb_release -r</code>, which
+gives <code>22.3</code> on Linux Mint 22.3, although Mint 22 is built on
+Ubuntu 24.04 with the same packages. <strong>Detected:</strong>
+<code><a href="../reference/canobs_install_odm.html">canobs_install_odm()</a></code> reads the Ubuntu version a system is
+built on (<code>UBUNTU_CODENAME</code> in <code>/etc/os-release</code>)
+and gives it to the script of ODM. Use docker on other distributions
+(Linux Mint 21 is built on Ubuntu 22.04, for example).</li>
 <li>
 <strong>Nothing happens in RStudio</strong>: ODM needs the
 administrator password, which RStudio cannot ask.
