@@ -246,6 +246,14 @@ antivirus for files of <code>C:\ODM</code>.</p>
 <div class="section level3">
 <h3 id="odm-does-not-use-the-nvidia-gpu">ODM does not use the NVIDIA GPU<a class="anchor" aria-label="anchor" href="#odm-does-not-use-the-nvidia-gpu"></a>
 </h3>
+<p>Run <code><a href="../reference/canobs_check_odm_gpu.html">canobs_check_odm_gpu()</a></code>: it checks the computer and
+reads the logs of the last run, and gives the probable cause. ODM falls
+back to the processor silently in two cases, both now reported by
+canobsR: it does not find the NVIDIA driver
+(<code>No CUDA drivers detected</code>), or OpenMVS fails on the GPU
+(<code>OpenMVS failed with GPU ... Falling back to CPU</code>), often
+for lack of GPU memory on a laptop (then
+<code>downscale_factor_depth_map = 4</code>).</p>
 <p>The ODM installer copies a dummy <code>nvcuda.dll</code> that hides
 the NVIDIA driver. <code><a href="../reference/canobs_setup.html">canobs_setup()</a></code> renames it. If it cannot
 (administrator rights), <code><a href="../reference/canobs_sitrep.html">canobs_sitrep()</a></code> says which file to
