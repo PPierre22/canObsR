@@ -97,11 +97,74 @@
 
     
     
-<p>canobsR is installed in two commands: one installs the R package, the
-other (<code><a href="../reference/canobs_setup.html">canobs_setup()</a></code>) installs everything canobsR needs
-outside R. This page explains both, what they print, and what to do if
-something goes wrong. It is the same on Windows, macOS and Linux, and
-<strong>no administrator rights are needed</strong>.</p>
+<p>canobsR is installed in a few commands typed in R (RStudio or not):
+one installs the R package, <code><a href="../reference/canobs_setup.html">canobs_setup()</a></code> installs
+everything canobsR needs outside R, and
+<code><a href="../reference/canobs_install_odm.html">canobs_install_odm()</a></code> installs the photogrammetry engine.
+This page explains them, what they print, and what to do if something
+goes wrong.</p>
+<p><strong>Windows or Linux: what differs.</strong> Everything is done
+in R, in RStudio, the same way on both systems, and the functions of
+canobsR are the same. Only two steps differ on Linux, because they
+install system software and need the administrator password
+(<code>sudo</code>), which is typed in a <strong>terminal</strong>, not
+in the R console:</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th></th>
+<th>Windows</th>
+<th>Linux (Ubuntu 24.04 / Linux Mint 22…)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>R and RStudio</td>
+<td>installers</td>
+<td>packages of the distribution, or of CRAN</td>
+</tr>
+<tr class="even">
+<td>system libraries for the R packages sf and terra</td>
+<td>none (compiled packages)</td>
+<td>once, in a terminal: see 1.</td>
+</tr>
+<tr class="odd">
+<td>
+<code><a href="../reference/canobs_setup.html">canobs_setup()</a></code> (Python environment)</td>
+<td>in R, no administrator rights</td>
+<td>same</td>
+</tr>
+<tr class="even">
+<td>
+<code><a href="../reference/canobs_install_odm.html">canobs_install_odm()</a></code> (ODM)</td>
+<td>in R: installer, a few minutes, no administrator rights</td>
+<td>in R; ODM is compiled (1-2 h) and asks the administrator password in
+a terminal: in RStudio, it opens its <strong>Terminal tab</strong> by
+itself</td>
+</tr>
+<tr class="odd">
+<td>NVIDIA GPU</td>
+<td>driver only</td>
+<td>driver and CUDA toolkit, before ODM: see <a href="Known-issues.html#odm-on-linux">Known issues</a>
+</td>
+</tr>
+<tr class="even">
+<td>processing (<code><a href="../reference/check_flights.html">check_flights()</a></code> …
+<code><a href="../reference/aggregate_mosaics.html">aggregate_mosaics()</a></code>)</td>
+<td>in R</td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<p>RStudio has a terminal next to its console (tab <em>Terminal</em>, or
+<em>Tools &gt; Terminal &gt; New Terminal</em>): no need to leave
+RStudio. Commands for the terminal are shown here in blocks without R
+code (<code>sudo apt ...</code>); the prompt of a terminal ends with
+<code>$</code>, that of R with <code>&gt;</code>: R commands typed in a
+terminal, or terminal commands typed in R, give errors.</p>
 <div class="section level2">
 <h2 id="what-is-installed-and-why">What is installed, and why<a class="anchor" aria-label="anchor" href="#what-is-installed-and-why"></a>
 </h2>
@@ -175,26 +238,31 @@ Miniforge if it is installed), 6 GB for ODM.</p>
 </h2>
 <p>R 4.0 or later (<a href="https://cran.r-project.org/" class="external-link">CRAN</a>);
 RStudio is recommended but not required. Rtools is <strong>not</strong>
-needed: canobsR contains no code to compile.</p>
+needed on Windows: canobsR contains no code to compile.</p>
+<p><strong>Linux</strong>: R packages are compiled on the computer, and
+some (sf, terra, used by canobsR) need system libraries. Once, in a
+terminal (Ubuntu, Linux Mint; the administrator password is asked):</p>
+<pre><code>sudo apt-get install -y r-base r-base-dev build-essential libcurl4-openssl-dev libssl-dev libxml2-dev \
+   libfontconfig1-dev libgdal-dev libgeos-dev libproj-dev libudunits2-dev libsqlite3-dev</code></pre>
+<p>(<code>r-base r-base-dev</code> can be left out if R is already
+installed.) To install the R packages faster (compiled by Posit for
+Ubuntu instead of compiled on the computer), before step 2, in R:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>CRAN <span class="op">=</span> <span class="st">"https://packagemanager.posit.co/cran/__linux__/noble/latest"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># Ubuntu 24.04, Mint 22</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="install-the-r-package">2. Install the R package<a class="anchor" aria-label="anchor" href="#install-the-r-package"></a>
 </h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/remotes/man/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"PPierre22/canObsR@v1-restructure"</span><span class="op">)</span></span></code></pre></div>
-<blockquote>
-<p>During the development of version 1.0, use the development branch
-instead:
-<code>remotes::install_github("PPierre22/canobsR@v1-restructure")</code></p>
-</blockquote>
 </div>
 <div class="section level2">
 <h2 id="install-the-python-environment-canobs_setup">3. Install the Python environment: <code>canobs_setup()</code><a class="anchor" aria-label="anchor" href="#install-the-python-environment-canobs_setup"></a>
 </h2>
 <p>In a <strong>new R session</strong> (RStudio: <em>Session &gt;
 Restart R</em>):</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_setup.html">canobs_setup</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>The first run takes <strong>5 to 15 minutes</strong>, mostly to
 download the Python packages (~0.5 GB, once). They are installed from a
@@ -280,7 +348,7 @@ installed canobsR.</li>
 <p>ODM is needed to make mosaics; <code><a href="../reference/canobs_setup.html">canobs_setup()</a></code> does not
 install it by itself (on Windows, in an interactive session, it only
 offers to). Install it with:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_install_odm.html">canobs_install_odm</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>If ODM is already installed, it says so and records it.</p>
 <ul>
@@ -297,17 +365,21 @@ hand: <code>ODM_Setup_x.y.z.exe</code> from <a href="https://github.com/OpenDron
 <p><strong>Linux</strong> (Ubuntu 24.04, 21.04 or 20.04, the
 versions ODM supports, or a system built on them: Linux Mint 22 or 20,
 Pop!_OS…): ODM is compiled on the computer, in <code>~/ODM</code>:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_install_odm.html">canobs_install_odm</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>It downloads the source of ODM 3.6.2 and runs its script
 <code>configure.sh</code>, which installs system libraries with
 <code>sudo</code> (your administrator password) and compiles ODM:
-<strong>1 to 2 hours</strong>, about 15 GB. In RStudio, where the
-password cannot be asked, it prints the command to run in a terminal
-(<code>cd ~/ODM &amp;&amp; bash configure.sh install</code>); run
-<code><a href="../reference/canobs_install_odm.html">canobs_install_odm()</a></code> again afterwards to record ODM. The
-dense matching uses the NVIDIA GPU only if the CUDA toolkit was
-installed before; otherwise it runs on the processor. ODM already
+<strong>1 to 2 hours</strong> (about 20 min on a recent laptop), about
+15 GB. In <strong>RStudio</strong>, the compilation starts in its
+<em>Terminal</em> tab, where the password is asked (nothing is shown
+while typing); R stays free meanwhile. When the Terminal shows
+<code>=== finished</code>, run <code><a href="../reference/canobs_install_odm.html">canobs_install_odm()</a></code> again:
+it checks and records ODM. From R started in a terminal
+(<code>R</code>), everything happens in that terminal. The dense
+matching uses the NVIDIA GPU only if the CUDA toolkit was installed
+<strong>before</strong> (see <a href="Known-issues.html#odm-on-linux">Known issues</a>); otherwise it
+runs on the processor, about 4 times slower per date. ODM already
 compiled elsewhere: <code>canobs_setup(odm_path = ".../run.sh")</code>.
 Other distributions, and macOS: ODM runs with <a href="https://docs.docker.com/get-docker/" class="external-link">docker</a>
 (<code>generate_mosaics(..., odm_runner = "docker")</code>).</p>
@@ -333,7 +405,7 @@ OpenMVS fails on the GPU and ODM goes on on the processor
 (<code>OpenMVS FAILED ON THE GPU</code>; ODM itself does it silently).
 The processing goes on, on the processor (3 to 10 times slower). To know
 why, at any time, even during the run:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_check_odm_gpu.html">canobs_check_odm_gpu</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>In a few seconds, without running ODM, it checks the computer (NVIDIA
 driver, start of CUDA as ODM checks it, ODM’s dummy
@@ -381,7 +453,7 @@ in a terminal (memory used and <code>GPU-Util</code>), or
 Metashape Professional with a <strong>2.x licence activated on the
 computer</strong> (in the application: <em>Help &gt; Activate
 product</em>), and its Python module in the environment of canobsR:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_install_metashape.html">canobs_install_metashape</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>It downloads the Python module of Metashape (2.3.2 by default, ~150
 MB), installs it and checks that the licence is activated. A 2.x licence
@@ -390,7 +462,7 @@ application. If no licence is activated, it says so in a frame that
 cannot be missed, <code><a href="https://ppierre22.github.io/canObsR/">library(canobsR)</a></code> reminds it, and
 <code>generate_mosaics(engine = "metashape")</code> stops before
 starting. To activate it:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_activate_metashape.html">canobs_activate_metashape</a></span><span class="op">(</span><span class="st">"XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"</span><span class="op">)</span>     <span class="co"># licence key (node-locked)</span></span>
 <span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_activate_metashape.html">canobs_activate_metashape</a></span><span class="op">(</span>server <span class="op">=</span> <span class="st">"27000@licences.my-lab.fr"</span><span class="op">)</span>  <span class="co"># or licence server (floating)</span></span></code></pre></div>
 <p>The key is sent to Agisoft (internet access to agisoft.com needed)
@@ -404,7 +476,7 @@ canobsR). Without internet access to agisoft.com: download the
 <div class="section level2">
 <h2 id="check-the-installation">6. Check the installation<a class="anchor" aria-label="anchor" href="#check-the-installation"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_sitrep.html">canobs_sitrep</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>prints what is installed and checks that it still works (it installs
 nothing). <strong>Copy its output, and the log file it names, in any bug
@@ -412,7 +484,7 @@ report</strong> (<a href="https://github.com/PPierre22/canObsR/issues" class="ex
 <p>A first real test, on the <strong>test data</strong> of canobsR: 3
 flights over the same forest (133 images), on Zenodo (<a href="https://zenodo.org/records/14748367/files/canObsR_data.zip?download=1&amp;preview=1" class="external-link">download
 canObsR_data.zip</a>). Unzip it, then:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">flights</span> <span class="op">&lt;-</span> <span class="st">"C:/canobs_test/canObsR_data/1_my_drone_data"</span>      <span class="co"># the folder that contains the flight folders</span></span>
 <span><span class="va">chk</span> <span class="op">&lt;-</span> <span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/check_flights.html">check_flights</a></span><span class="op">(</span><span class="va">flights</span><span class="op">)</span>                         <span class="co"># reads the EXIF of the images, changes nothing</span></span>
 <span><span class="va">chk</span><span class="op">$</span><span class="va">folders</span></span>
@@ -492,7 +564,7 @@ environment from scratch. Otherwise, open an issue with the output of
 <div class="section level2">
 <h2 id="uninstall">Uninstall<a class="anchor" aria-label="anchor" href="#uninstall"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">canobsR</span><span class="fu">::</span><span class="fu"><a href="../reference/canobs_uninstall.html">canobs_uninstall</a></span><span class="op">(</span><span class="op">)</span>   <span class="co"># environment, Miniforge and ODM if installed by canobsR, configuration (asks)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/remove.packages.html" class="external-link">remove.packages</a></span><span class="op">(</span><span class="st">"canobsR"</span><span class="op">)</span>    <span class="co"># then, in a new R session</span></span></code></pre></div>
 <p>A conda or an ODM that existed before canobsR is kept, as well as the
