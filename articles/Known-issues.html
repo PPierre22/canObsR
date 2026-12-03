@@ -283,15 +283,13 @@ still be disturbed by them.</p>
 <p><code><a href="../reference/canobs_install_odm.html">canobs_install_odm()</a></code> compiles ODM 3.6.2 in
 <code>~/ODM</code> (see the <a href="Installation-guide.html">installation guide</a>).</p>
 <ul>
-<li>
-<strong><code>Each download failed!</code> …
+<li><p><strong><code>Each download failed!</code> …
 <code>ceres-solver-2.0.0.tar.gz</code> … <code>404</code></strong>: the
 site of Ceres (a library compiled by ODM 3.6.2) no longer serves this
 archive. <strong>Detected:</strong> <code><a href="../reference/canobs_install_odm.html">canobs_install_odm()</a></code>
 takes the same version from the GitHub of Ceres. Run it again: the
-compilation resumes where it stopped.</li>
-<li>
-<strong><code>You are not on Ubuntu 21.04</code></strong>: the
+compilation resumes where it stopped.</p></li>
+<li><p><strong><code>You are not on Ubuntu 21.04</code></strong>: the
 script of ODM compiles only on Ubuntu 20.04, 21.04 and 24.04 (not
 22.04). It reads the version with <code>lsb_release -r</code>, which
 gives <code>22.3</code> on Linux Mint 22.3, although Mint 22 is built on
@@ -299,26 +297,39 @@ Ubuntu 24.04 with the same packages. <strong>Detected:</strong>
 <code><a href="../reference/canobs_install_odm.html">canobs_install_odm()</a></code> reads the Ubuntu version a system is
 built on (<code>UBUNTU_CODENAME</code> in <code>/etc/os-release</code>)
 and gives it to the script of ODM. Use docker on other distributions
-(Linux Mint 21 is built on Ubuntu 22.04, for example).</li>
-<li>
-<strong>Nothing happens in RStudio</strong>: ODM needs the
+(Linux Mint 21 is built on Ubuntu 22.04, for example).</p></li>
+<li><p><strong>Nothing happens in RStudio</strong>: ODM needs the
 administrator password, which RStudio cannot ask.
 <code><a href="../reference/canobs_install_odm.html">canobs_install_odm()</a></code> prints the command to run in a
-terminal.</li>
+terminal.</p></li>
 <li>
-<strong>NVIDIA GPU not used</strong>: ODM was compiled without the
-CUDA toolkit. Install it (<code>/usr/local/cuda</code>), then
-<code>canobs_install_odm(reinstall = TRUE)</code>. Without it, the dense
-matching runs on the processor, 3-4 times slower.</li>
-<li>
-<strong>ODM compiled elsewhere</strong>:
+<p><strong>NVIDIA GPU not used</strong>: ODM was compiled without
+the CUDA toolkit; the dense matching then runs on the processor (each
+date about 4 times slower). <code><a href="../reference/canobs_sitrep.html">canobs_sitrep()</a></code> says whether
+OpenMVS was compiled with CUDA. To use the GPU, on Ubuntu 24.04 or a
+system built on it (Linux Mint 22), with the NVIDIA driver working
+(<code>nvidia-smi</code> answers; restart after an update of the
+driver), install CUDA 12.9, the version of the GPU image of ODM 3.6.2.
+Install only the toolkit (<code>cuda-toolkit-12-9</code>), not the
+package <code>cuda</code>, which would replace the driver:</p>
+<pre><code>wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
+sudo dpkg -i cuda-keyring_1.1-1_all.deb
+sudo apt-get update
+sudo apt-get install -y cuda-toolkit-12-9
+/usr/local/cuda/bin/nvcc --version</code></pre>
+<p>Then compile ODM again, from R started in a terminal (the
+administrator password is asked):
+<code>canobsR::canobs_install_odm(reinstall = TRUE)</code>. It finds
+CUDA in <code>/usr/local/cuda</code> by itself.</p>
+</li>
+<li><p><strong>ODM compiled elsewhere</strong>:
 <code>canobs_setup(odm_path = ".../run.sh")</code>. canobsR also looks
 for it in <code>~/ODM</code>, <code>/opt/ODM</code> and
 <code>/code</code>. With docker (<code>odm_runner = "docker"</code>),
 canobsR runs the container with your user, so the files it writes are
 yours and not root’s. It also gives the GPU to the container when the
 image tag contains <code>gpu</code>, which needs the NVIDIA Container
-Toolkit.</li>
+Toolkit.</p></li>
 </ul>
 </div>
 <div class="section level2">
@@ -443,7 +454,7 @@ writes and reads its project a lot.</p>
 on the network drive, and give a local <code>stage_dir</code>: the
 images of each chunk are copied there, processed there, and deleted when
 its mosaics are made.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span>, stage_dir <span class="op">=</span> <span class="st">"D:/canobs_stage"</span>, tmp_dir <span class="op">=</span> <span class="st">"D:/canobs_stage/tmp"</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Detected.</strong> <code><a href="../reference/suggest_settings.html">suggest_settings()</a></code> proposes a
 <code>stage_dir</code>, and <code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code> warns when
