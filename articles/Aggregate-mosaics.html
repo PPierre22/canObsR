@@ -145,9 +145,27 @@ same, but the files of the earlier dates then have a smaller extent
 </ul>
 </div>
 <div class="section level2">
+<h2 id="elevation-models">Elevation models<a class="anchor" aria-label="anchor" href="#elevation-models"></a>
+</h2>
+<p><code>dem = TRUE</code> also aggregates the elevation model of each
+mosaic (same file name), on <strong>the same grid</strong> as the
+mosaics (mean elevation of the valid pixels of each cell):
+<code>out_dir/dem/&lt;mosaic name&gt;_50cm.tif</code>, one band
+<code>elevation</code>. By default, the folder <code>dem</code> inside
+<code>mosaics_dir</code> (elevation models aligned by
+<code>align_mosaics(dem = TRUE)</code>), or next to it (made by
+<code>generate_mosaics(keep_dem = TRUE)</code>); <code>dem</code> can
+also be the path of the folder.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/aggregate_mosaics.html">aggregate_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/3_aligned"</span>, <span class="st">"D:/bouamir/4_mosaics_50cm"</span>, indices <span class="op">=</span> <span class="st">"GCC"</span>, dem <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>The versions, settings and source file are written in the metadata of
+each output, with those of the steps before
+(<code>terra::describe(file)</code>).</p>
+</div>
+<div class="section level2">
 <h2 id="the-indices">The indices<a class="anchor" aria-label="anchor" href="#the-indices"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/rgb_indices.html">rgb_indices</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>

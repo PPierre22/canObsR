@@ -124,6 +124,49 @@ laptop where conda-forge gave these errors. If every source fails, see
 the <a href="Installation-guide.html#troubleshooting">installation
 guide</a>.</p>
 </div>
+<div class="section level3">
+<h3 id="the-python-of-the-environment-is-an-empty-file-or-the-conda-cache-is-damaged">The Python of the environment is an empty file, or the conda cache
+is damaged<a class="anchor" aria-label="anchor" href="#the-python-of-the-environment-is-an-empty-file-or-the-conda-cache-is-damaged"></a>
+</h3>
+<p><strong>Cause.</strong> Seen with the version before 1.0:
+<code>python.exe</code> of the environment had become a file of 0 byte
+(a disk or conda cache problem), and repairing it by hand needed an
+offline installation.</p>
+<p><strong>Solution.</strong> Rebuild the environment rather than
+repairing it: <code>canobsR::canobs_setup(reinstall = TRUE)</code>.</p>
+<p><strong>Detected.</strong> <code><a href="../reference/canobs_sitrep.html">canobs_sitrep()</a></code> and every
+call to Python say when the Python of the environment is an empty file,
+with this command.</p>
+</div>
+<div class="section level3">
+<h3 id="proj-db-not-found-or-gdal-uses-the-files-of-another-conda-environment">
+<code>proj.db</code> not found, or GDAL uses the files of another
+conda environment<a class="anchor" aria-label="anchor" href="#proj-db-not-found-or-gdal-uses-the-files-of-another-conda-environment"></a>
+</h3>
+<p><strong>Cause.</strong> Seen with the version before 1.0, where
+Python ran inside R (reticulate): GDAL looked for its PROJ database in
+another conda environment (<code>Cannot find proj.db</code>).</p>
+<p><strong>Not possible any more.</strong> Python runs in a separate
+process, which receives the PROJ and GDAL folders of its own
+environment; the test of <code><a href="../reference/canobs_setup.html">canobs_setup()</a></code> creates a
+coordinate system from its EPSG code.</p>
+</div>
+<div class="section level3">
+<h3 id="python-loads-another-copy-of-canobspy">Python loads another copy of canobspy<a class="anchor" aria-label="anchor" href="#python-loads-another-copy-of-canobspy"></a>
+</h3>
+<p><strong>Cause.</strong> Seen with the version before 1.0: modules
+loaded from two places in the same session (a working folder and the
+installed package), with different arguments
+(<code>unused arguments (min_reliability = ..., suffix = ...)</code>).</p>
+<p><strong>Not possible any more.</strong> canobspy is read only from
+the installed package; Python is started with <code>-P</code>, so that a
+folder named <code>canobspy</code> in the working directory of R is not
+used. <strong>Detected.</strong> <code><a href="../reference/canobs_sitrep.html">canobs_sitrep()</a></code> prints the
+folder of the canobspy loaded, and a warning is given if it is not the
+one of the package (e.g. a copy installed with <code>pip</code> in the
+environment); the logs of <code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code> and
+<code><a href="../reference/align_mosaics.html">align_mosaics()</a></code> record it.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="after-an-update-of-canobsr">After an update of canobsR<a class="anchor" aria-label="anchor" href="#after-an-update-of-canobsr"></a>
@@ -523,6 +566,28 @@ made with the same settings, and judge the series after
 <code><a href="../reference/check_flights.html">check_flights()</a></code> lists the folders it cannot read.</p>
 </div>
 <div class="section level3">
+<h3 id="the-flight-folders-are-organised-by-sector-mission-year">The flight folders are organised by sector, mission, year…<a class="anchor" aria-label="anchor" href="#the-flight-folders-are-organised-by-sector-mission-year"></a>
+</h3>
+<p><code><a href="../reference/plan_mosaics.html">plan_mosaics()</a></code> reads one folder of flight folders. When
+they are organised otherwise, there is nothing to reorganise: make the
+plan by hand with the <strong>full path</strong> of each flight folder
+(columns <code>chunk</code> and <code>path</code>, see
+<code><a href="../reference/plan_mosaics.html">?plan_mosaics</a></code>, section Plan made or edited by hand). Two
+flight folders can then have the same name.</p>
+</div>
+<div class="section level3">
+<h3 id="a-flight-on-two-days-or-a-wrong-date-in-a-folder-name">A flight on two days, or a wrong date in a folder name<a class="anchor" aria-label="anchor" href="#a-flight-on-two-days-or-a-wrong-date-in-a-folder-name"></a>
+</h3>
+<p>All the images of a folder make one mosaic, whatever their EXIF dates
+(<code><a href="../reference/check_flights.html">check_flights()</a></code> reports the folders whose images were
+taken on several days). When one mosaic is in two folders with different
+dates, or the date of a folder name is wrong, edit the column
+<code>epoch</code> of the plan instead of renaming the folders
+(<code><a href="../reference/plan_mosaics.html">?plan_mosaics</a></code>). The images must be clean (one folder = the
+images of one mosaic, no copies): <code><a href="../reference/check_flights.html">check_flights()</a></code> finds the
+copies, and <code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code> stops on them.</p>
+</div>
+<div class="section level3">
 <h3 id="two-drones-or-two-cameras-under-one-name">Two drones, or two cameras, under one name<a class="anchor" aria-label="anchor" href="#two-drones-or-two-cameras-under-one-name"></a>
 </h3>
 <p><code><a href="../reference/check_flights.html">check_flights()</a></code> reads the camera model in the EXIF of
@@ -548,6 +613,31 @@ chunk of 10 dates, at the very first file.</p>
 the free space before it starts (about the size of the mosaics to
 align), and turns a write error into a message with the free space of
 the disk.</p>
+</div>
+<div class="section level3">
+<h3 id="every-mosaic-fails-with-a-reference-in-another-coordinate-system">Every mosaic fails with a reference in another coordinate
+system<a class="anchor" aria-label="anchor" href="#every-mosaic-fails-with-a-reference-in-another-coordinate-system"></a>
+</h3>
+<p><strong>Cause.</strong> Seen with the version before 1.0: AROSICS
+needs the reference and the mosaic in the same coordinate system, and
+the old chain changed the coordinate system written in the files
+themselves, without reprojecting.</p>
+<p><strong>Not possible any more.</strong> <code><a href="../reference/align_mosaics.html">align_mosaics()</a></code>
+reprojects the grey version of the reference (in
+<code>out_dir/_references/</code>) into the system of the mosaics; the
+reference and the mosaics are only read. A reference without coordinate
+system is refused with a message. <code>out_dir</code> must be another
+folder than <code>mosaics_dir</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="mosaics-missing-after-align_mosaics">Mosaics missing after <code>align_mosaics()</code><a class="anchor" aria-label="anchor" href="#mosaics-missing-after-align_mosaics"></a>
+</h3>
+<p>The mosaics that could not be aligned (<code>status</code>
+<code>failed</code> in <code>align_journal.csv</code>) are not in
+<code>out_dir</code>. <code><a href="../reference/align_mosaics.html">align_mosaics()</a></code> ends with a warning
+listing them, and <code><a href="../reference/aggregate_mosaics.html">aggregate_mosaics()</a></code> with a warning for
+the files it could not aggregate. Run the same command again to retry
+them (other options: <code><a href="../reference/align_mosaics.html">?align_mosaics</a></code>).</p>
 </div>
 <div class="section level3">
 <h3 id="brokenprocesspool-during-align_mosaics">

@@ -10,6 +10,11 @@ The background of the mosaics (pixels white or black in the 3 bands) is no data;
 of mosaic pixels are no data (NaN).
 Output: out_dir/&amp;lt;mosaic name&amp;gt;_50cm.tif (_1m for 1 m, etc.), float32, one band per variable, named (R,
 G, B, GCC, ...). Mosaics already done are skipped: the function can be run again after new dates.
+Elevation models (dem = TRUE): the elevation model of each mosaic (same file name; by default the folder
+dem written by align_mosaics() in its output, or by generate_mosaics() next to its mosaics) is aggregated
+too, on the same grid as the mosaics (mean elevation of the valid pixels of each cell):
+out_dir/dem/&amp;lt;mosaic name&amp;gt;_50cm.tif, one band elevation.
+The versions and settings used are written in the metadata of each output (terra::describe(file)).
 
 "><title>Lighter mosaics: coarser resolution and spectral indices — aggregate_mosaics • canobsR</title><!-- favicons --><link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png"><link rel="apple-touch-icon" type="image/png" sizes="180x180" href="../apple-touch-icon.png"><link rel="apple-touch-icon" type="image/png" sizes="120x120" href="../apple-touch-icon-120x120.png"><link rel="apple-touch-icon" type="image/png" sizes="76x76" href="../apple-touch-icon-76x76.png"><link rel="apple-touch-icon" type="image/png" sizes="60x60" href="../apple-touch-icon-60x60.png"><script src="../deps/jquery-3.6.1/jquery-3.6.1.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css" integrity="sha256-mmgLkCYLUQbXn0B1SRqzHar6dCnv9oZFPEC1g1cwlkk=" crossorigin="anonymous"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous"><!-- bootstrap-toc --><script src="https://cdn.jsdelivr.net/gh/afeld/bootstrap-toc@v1.0.1/dist/bootstrap-toc.min.js" integrity="sha256-4veVQbu7//Lk5TSmc7YV48MxtMy98e26cf5MrgZYnwo=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- search --><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Lighter mosaics: coarser resolution and spectral indices — aggregate_mosaics"><meta property="og:description" content="Makes, for each orthomosaic of mosaics_dir (typically the aligned mosaics of align_mosaics()), a lighter
 version at resolution (0.5 m by default), easy to handle in QGIS or R, with the bands R, G, B and, optionally,
@@ -22,6 +27,11 @@ The background of the mosaics (pixels white or black in the 3 bands) is no data;
 of mosaic pixels are no data (NaN).
 Output: out_dir/&amp;lt;mosaic name&amp;gt;_50cm.tif (_1m for 1 m, etc.), float32, one band per variable, named (R,
 G, B, GCC, ...). Mosaics already done are skipped: the function can be run again after new dates.
+Elevation models (dem = TRUE): the elevation model of each mosaic (same file name; by default the folder
+dem written by align_mosaics() in its output, or by generate_mosaics() next to its mosaics) is aggregated
+too, on the same grid as the mosaics (mean elevation of the valid pixels of each cell):
+out_dir/dem/&amp;lt;mosaic name&amp;gt;_50cm.tif, one band elevation.
+The versions and settings used are written in the metadata of each output (terra::describe(file)).
 
 "><meta property="og:image" content="https://ppierre22.github.io/canObsR/logo.png"><!-- mathjax --><script src="file:///usr/share/javascript/mathjax/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
@@ -95,11 +105,23 @@ RGB spectral indices (see <code><a href="rgb_indices.html">rgb_indices()</a></co
 of mosaic pixels are no data (NaN).</p></li>
 <li><p>Output: <code>out_dir/&lt;mosaic name&gt;_50cm.tif</code> (<code>_1m</code> for 1 m, etc.), float32, one band per variable, named (<code>R</code>,
 <code>G</code>, <code>B</code>, <code>GCC</code>, ...). Mosaics already done are skipped: the function can be run again after new dates.</p></li>
+<li><p><strong>Elevation models</strong> (<code>dem = TRUE</code>): the elevation model of each mosaic (same file name; by default the folder
+<code>dem</code> written by <code><a href="align_mosaics.html">align_mosaics()</a></code> in its output, or by <code><a href="generate_mosaics.html">generate_mosaics()</a></code> next to its mosaics) is aggregated
+too, on <strong>the same grid</strong> as the mosaics (mean elevation of the valid pixels of each cell):
+<code>out_dir/dem/&lt;mosaic name&gt;_50cm.tif</code>, one band <code>elevation</code>.</p></li>
+<li><p>The versions and settings used are written in the metadata of each output (<code>terra::describe(file)</code>).</p></li>
 </ul></div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">aggregate_mosaics</span><span class="op">(</span><span class="va">mosaics_dir</span>, <span class="va">out_dir</span>, resolution <span class="op">=</span> <span class="fl">0.5</span>, indices <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">aggregate_mosaics</span><span class="op">(</span></span>
+<span>  <span class="va">mosaics_dir</span>,</span>
+<span>  <span class="va">out_dir</span>,</span>
+<span>  resolution <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  indices <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  dem <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -121,6 +143,12 @@ of mosaic pixels are no data (NaN).</p></li>
 Indices below), <code>"all"</code> for all of them; NULL (default) for R, G, B only.</p></dd>
 
 
+<dt>dem</dt>
+<dd><p><code>FALSE</code> (default), <code>TRUE</code> or the folder of the elevation models. <code>TRUE</code>: the folder <code>dem</code> inside
+<code>mosaics_dir</code> (output of <code><a href="align_mosaics.html">align_mosaics()</a></code> with <code>dem = TRUE</code>), otherwise next to it (output of
+<code><a href="generate_mosaics.html">generate_mosaics()</a></code> with <code>keep_dem = TRUE</code>).</p></dd>
+
+
 <dt>...</dt>
 <dd><p>Advanced options (an unknown name is an error): <code>common_extent</code> (TRUE), <code>min_coverage</code> (0.5: minimum
 fraction of a cell covered by mosaic pixels), <code>background</code> (c(255, 0): values of the background in the 3 bands),
@@ -132,7 +160,8 @@ fraction of a cell covered by mosaic pixels), <code>background</code> (c(255, 0)
     
 
 <p>Invisibly, a data.frame with one row per mosaic: <code>file</code>, <code>output</code>, <code>status</code> ("done", "exists",
-"failed"), <code>hectares</code>, <code>seconds</code>.</p>
+"failed"), <code>hectares</code>, <code>seconds</code>, and <code>dem</code> (with <code>dem</code>: "done", "exists", "no elevation model" or "failed").
+A warning lists the mosaics that failed.</p>
     </div>
     <div class="section level2">
     <h2 id="indices">Indices<a class="anchor" aria-label="anchor" href="#indices"></a></h2>
@@ -146,6 +175,8 @@ coordinates (r = R / (R + G + B), etc.).</p><table class="table table"><tr><td>N
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="fu">aggregate_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/3_aligned"</span>, <span class="st">"D:/bouamir/4_mosaics_50cm"</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCC"</span>, <span class="st">"RCC"</span>, <span class="st">"BCC"</span>, <span class="st">"VARI"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/terra/man/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"D:/bouamir/4_mosaics_50cm"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>   <span class="co"># all dates, all bands</span></span></span>
+<span class="r-in"><span><span class="co"># with the elevation models aligned by align_mosaics(dem = TRUE)</span></span></span>
+<span class="r-in"><span><span class="fu">aggregate_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/3_aligned"</span>, <span class="st">"D:/bouamir/4_mosaics_50cm"</span>, dem <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>

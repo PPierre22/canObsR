@@ -264,6 +264,12 @@ or a single-band raster, such as a lidar canopy height model: AROSICS
 then matches the grey level of the mosaic with the shapes of the crowns
 of the model. Works best when the reference and the mosaics are not too
 different (season, resolution).</p>
+<p>The reference can be in <strong>another coordinate system</strong>
+than the mosaics (e.g. a lidar model in another EPSG): its grey 0.5 m
+version, in <code>out_dir/_references/</code>, is then made in the
+system of the mosaics; the reference itself is not modified. A reference
+without coordinate system is refused (define it first, e.g. with
+<code>gdal_edit.py -a_srs</code>).</p>
 </div>
 <div class="section level2">
 <h2 id="mode-nearest-a-set-of-dated-references">Mode <code>"nearest"</code>: a set of dated references<a class="anchor" aria-label="anchor" href="#mode-nearest-a-set-of-dated-references"></a>
@@ -278,26 +284,72 @@ file name (<code>ref_20220115.tif</code>, <code>ref_20230120.tif</code>,
 reference per year or per season.</p>
 </div>
 <div class="section level2">
+<h2 id="elevation-models-the-same-transformation-as-the-orthomosaic">Elevation models: the same transformation as the orthomosaic<a class="anchor" aria-label="anchor" href="#elevation-models-the-same-transformation-as-the-orthomosaic"></a>
+</h2>
+<p>With <code>keep_dem = TRUE</code>, <code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code>
+also makes the elevation model (DSM) of each date, in the folder
+<code>dem</code> next to <code>orthomosaics</code>, with the same file
+names. <code>dem = TRUE</code> moves each elevation model with
+<strong>the transformation measured on its orthomosaic</strong>: the two
+products of a date come from the same reconstruction, so they keep
+exactly the same geometry (the elevation model is not matched on its
+own).</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned"</span>, dem <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>The aligned elevation models are written in <code>out_dir/dem/</code>
+(resampled bilinearly with the local method; with the global method,
+only their origin moves). <code>dem</code> can also be the path of
+another folder of elevation models. It can be added afterwards: run
+again with <code>dem = TRUE</code>, the mosaics already aligned are not
+aligned again. Column <code>dem</code> of the journal:
+<code>done</code>, <code>no elevation model</code> or
+<code>failed</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="results-interruptions-failures">Results, interruptions, failures<a class="anchor" aria-label="anchor" href="#results-interruptions-failures"></a>
 </h2>
-<p>In <code>out_dir</code>: the aligned mosaics,
+<p>The mosaics of <code>mosaics_dir</code> are only read:
+<code>out_dir</code> must be another folder
+(<code><a href="../reference/align_mosaics.html">align_mosaics()</a></code> refuses <code>mosaics_dir</code> itself or
+a folder inside it). In <code>out_dir</code>: the aligned mosaics,
 <code>align_journal.csv</code>, <code>tie_points/</code> (the tie points
 of each measure: position, shift, reliability), <code>transforms/</code>
-(the shifts measured, applied to the other mosaics of the chunk) and
+(the shifts measured, applied to the other mosaics of the chunk),
 <code>_references/</code> (the grey 0.5 m references, kept to save time
-when running again).</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+when running again) and <code>dem/</code> (with
+<code>dem = TRUE</code>).</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">j</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"D:/bouamir/3_aligned/align_journal.csv"</span><span class="op">)</span></span>
-<span><span class="va">j</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"epoch"</span>, <span class="st">"reference"</span>, <span class="st">"status"</span>, <span class="st">"n_points"</span>, <span class="st">"shift_x_m"</span>, <span class="st">"shift_y_m"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">j</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"epoch"</span>, <span class="st">"reference"</span>, <span class="st">"status"</span>, <span class="st">"n_candidates"</span>, <span class="st">"n_points"</span>, <span class="st">"rejected_pct"</span>, <span class="st">"reliability"</span>, <span class="st">"shift_x_m"</span>, <span class="st">"shift_y_m"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">j</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, <span class="st">"%Y%m%d"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">j</span><span class="op">$</span><span class="va">shift_x_m</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">j</span><span class="op">$</span><span class="va">shift_y_m</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>
 <span>     xlab <span class="op">=</span> <span class="st">"date"</span>, ylab <span class="op">=</span> <span class="st">"median shift corrected (m)"</span><span class="op">)</span></span></code></pre></div>
+<p>Quality of each measure: <code>n_candidates</code> (local: tie points
+of the grid where a match was tried), <code>n_points</code> (valid tie
+points), <code>rejected_pct</code> (% of the candidates rejected by the
+filters of AROSICS), <code>reliability</code> (% estimated by AROSICS:
+median of the valid tie points for local, of the single window for
+global), the shifts. The mosaics that received the transformation of
+another mosaic of their chunk (<code>transform_from</code>) have no
+values of their own. The number of valid points is not a measure of the
+accuracy: look at the aligned mosaics in QGIS (swipe between two
+dates).</p>
 <p><code>status</code> is <code>anchor</code>, <code>done</code> or
 <code>failed</code> (with the error in <code>message</code>): a mosaic
 fails when fewer than 10 tie points are reliable (clouds, haze, flight
 over another area, very different season): it is then not used as a
-reference. Like <code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code>, <strong>running the
-same command again resumes</strong> after an interruption and retries
-the failed mosaics only.</p>
+reference. <code><a href="../reference/align_mosaics.html">align_mosaics()</a></code> ends with a
+<strong>warning</strong> listing the mosaics that failed: they are not
+in <code>out_dir</code>, so the next steps do not have them.</p>
+<p><strong>Provenance</strong>: column <code>versions</code> of the
+journal (canobsR and its commit, AROSICS, GDAL), and, in the metadata of
+each aligned GeoTIFF, the source file, the reference, the parameters,
+the quality of the measure and the versions (keys
+<code>CANOBS_ALIGN_*</code>; those of <code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code>,
+<code>CANOBS_MOSAIC_*</code>, are kept):
+<code>terra::describe("D:/bouamir/3_aligned/20220427.tif")</code>, or
+QGIS: Properties &gt; Information. Like <code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code>,
+<strong>running the same command again resumes</strong> after an
+interruption and retries the failed mosaics only.</p>
 </div>
 <div class="section level2">
 <h2 id="options">Options<a class="anchor" aria-label="anchor" href="#options"></a>
@@ -332,12 +384,14 @@ to the largest mosaic</td>
 <tr class="odd">
 <td><code>grid_res</code></td>
 <td>200</td>
-<td>local: distance between tie points, pixels of the mosaic</td>
+<td>local: distance between tie points, pixels of the mosaic (200 x 0.05
+m = 10 m)</td>
 </tr>
 <tr class="even">
 <td><code>window_size</code></td>
 <td>200 (local), 512 (global)</td>
-<td>size of the matching windows, pixels of the reference</td>
+<td>size of the matching windows, pixels of the reference (200 x 0.5 m =
+100 m)</td>
 </tr>
 <tr class="odd">
 <td><code>window_pos</code></td>
@@ -354,7 +408,8 @@ fails</td>
 <tr class="odd">
 <td><code>max_shift</code></td>
 <td>60</td>
-<td>largest shift searched, pixels</td>
+<td>largest shift searched, pixels of the reference (60 x 0.5 m = 30
+m)</td>
 </tr>
 <tr class="even">
 <td><code>max_iter</code></td>
@@ -406,6 +461,15 @@ e.g. <code>c("20220427", "20220511")</code>
 </tr>
 </tbody>
 </table>
+<p>The parameters of AROSICS are in pixels, as in AROSICS itself, but
+not all of the same image: <code>grid_res</code> in pixels of the
+mosaic, <code>window_size</code> and <code>max_shift</code> in pixels of
+the grey reference (<code>ref_resolution</code>). For a value in metres:
+pixels = metres / pixel size, e.g. a tie point every 25 m on mosaics at
+5 cm: <code>grid_res = 25 / 0.05 = 500</code>; with
+<code>ref_resolution = 0.25</code>, <code>window_size = 200</code>
+covers 50 m instead of 100 m (<code><a href="../reference/align_mosaics.html">?align_mosaics</a></code>, section
+Parameters of AROSICS in metres).</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc"><h2>On this page</h2>
     </nav></aside>

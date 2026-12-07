@@ -155,9 +155,18 @@ give <code>20220525.tif</code> and
 <code>20220525_Matrice4E.tif</code>.</li>
 <li>One folder per flight. Two folders with the same date and drone
 (e.g. a site flown in two parts) make one mosaic.</li>
+<li>One folder = the images of <strong>one mosaic</strong>: no copies of
+images in other folders, no images of another date. Data must be clean
+before processing; <code><a href="../reference/check_flights.html">check_flights()</a></code> (next step) finds the
+duplicates and the folders whose images were taken on several days.</li>
 <li>Avoid spaces and accents in the paths (some photogrammetry tools
 fail with them).</li>
 </ul>
+<p>canobsR never moves, renames or modifies the flight folders. If they
+are organised otherwise (e.g. in one folder per sector of the site),
+they do not need to be reorganised: give the <strong>full path</strong>
+of each flight folder in a plan made by hand (section <em>Change the
+plan</em>).</p>
 </div>
 <div class="section level2">
 <h2 id="check-the-flights">2. Check the flights<a class="anchor" aria-label="anchor" href="#check-the-flights"></a>
@@ -298,25 +307,49 @@ mixed chunks, with a warning).</li>
 <code class="sourceCode R"><span><span class="va">plan</span><span class="op">$</span><span class="va">chunk</span><span class="op">[</span><span class="va">plan</span><span class="op">$</span><span class="va">epoch</span> <span class="op">==</span> <span class="st">"20230105"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"chunk_002"</span>          <span class="co"># move a date to another chunk</span></span>
 <span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># or: edit plan.csv (or make your own: columns chunk, folder, flights_dir), then</span></span>
+<span><span class="co"># or: edit plan.csv (or make your own: columns chunk and path), then</span></span>
 <span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/plan.csv"</span><span class="op">)</span></span></code></pre></div>
 <ul>
 <li>
-<strong>Another chunk size</strong> for dates not processed yet:
+<p><strong>Flight folders anywhere</strong>: a plan made by hand
+needs two columns, <code>chunk</code> and <code>path</code>, the full
+path of each flight folder. The folders can be in several places
+(e.g. one folder per sector), and two of them can have the same name. In
+a spreadsheet:</p>
+<pre><code>chunk,path
+chunk_001,D:/paracou/sector_P1/2023/RGB_20230328
+chunk_001,D:/paracou/sector_P2/2023/RGB_20230328
+chunk_001,D:/paracou/sector_P1/2024/RGB_20241210</code></pre>
+</li>
+<li>
+<p><strong>Epoch of a folder</strong> (the name of its mosaic): by
+default the date (and drone) of its name. The column <code>epoch</code>
+can be edited: the date <code>YYYYMMDD</code> of the mosaic, optionally
+followed by <code>_&lt;drone&gt;</code>. Folders with the same epoch
+make one mosaic and must be in the same chunk. Example: a flight started
+on 27 March and finished the next day, in two folders
+<code>RGB_20230327</code> and <code>RGB_20230328</code>, for one
+mosaic:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">plan</span><span class="op">$</span><span class="va">epoch</span><span class="op">[</span><span class="va">plan</span><span class="op">$</span><span class="va">folder</span> <span class="op">==</span> <span class="st">"RGB_20230328"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"20230327"</span></span>
+<span><span class="va">plan</span><span class="op">$</span><span class="va">chunk</span><span class="op">[</span><span class="va">plan</span><span class="op">$</span><span class="va">epoch</span> <span class="op">==</span> <span class="st">"20230327"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">plan</span><span class="op">$</span><span class="va">chunk</span><span class="op">[</span><span class="va">plan</span><span class="op">$</span><span class="va">folder</span> <span class="op">==</span> <span class="st">"RGB_20230327"</span><span class="op">]</span></span>
+<span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span><span class="op">)</span></span></code></pre></div>
+<p>The epochs edited are kept when <code><a href="../reference/plan_mosaics.html">plan_mosaics()</a></code> is run
+again for new flights.</p>
+</li>
+<li><p><strong>Another chunk size</strong> for dates not processed yet:
 <code>plan_mosaics(flights_dir, out_dir, chunk_size = 8,   overwrite = TRUE)</code>
 plans all the dates again. Do it before the first run; afterwards, edit
 the rows of the chunks not processed yet instead, so that the plan keeps
 saying which chunk each mosaic comes from (<code><a href="../reference/align_mosaics.html">align_mosaics()</a></code>
-uses it).</li>
-<li>
-<strong>Some chunks only</strong>:
-<code>generate_mosaics(plan, chunks = c("chunk_001", "chunk_002"))</code>.</li>
-<li>
-<strong>Two computers</strong>: make the plan once, copy
+uses it).</p></li>
+<li><p><strong>Some chunks only</strong>:
+<code>generate_mosaics(plan, chunks = c("chunk_001", "chunk_002"))</code>.</p></li>
+<li><p><strong>Two computers</strong>: make the plan once, copy
 <code>plan.csv</code> into the <code>out_dir</code> of each computer,
 and give each its chunks (<code>chunks = ...</code>). Then put all the
 mosaics in one <code>orthomosaics</code> folder, next to the same
-<code>plan.csv</code>, for <code><a href="../reference/align_mosaics.html">align_mosaics()</a></code>.</li>
+<code>plan.csv</code>, for <code><a href="../reference/align_mosaics.html">align_mosaics()</a></code>.</p></li>
 </ul>
 </div>
 <div class="section level3">
@@ -339,7 +372,7 @@ better to wait for a few new dates (3 to 5) before planning them.</p>
 <div class="section level2">
 <h2 id="make-the-mosaics">5. Make the mosaics<a class="anchor" aria-label="anchor" href="#make-the-mosaics"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span><span class="op">)</span>                    <span class="co"># or generate_mosaics(plan, settings = s)</span></span></code></pre></div>
 <p>That is all. With the default settings:</p>
 <table class="table">
@@ -408,10 +441,10 @@ engine odm, 0.05 m, EPSG:32633
   ... (ODM steps)
 [OK] chunk_005: 10 mosaic(s) in 4.4 h</code></pre>
 <p>and a report at the end. The results, in <code>out_dir</code>:</p>
-<pre><code>orthomosaics/   20220427.tif, 20220511.tif, ..., 20220525_Matrice4E.tif
+<pre><code>orthomosaics/   20220427.tif, 20220511.tif, ..., 20220525_Matrice4E.tif  (versions and settings in their metadata: terra::describe(file))
 dem/            (keep_dem = TRUE)
 plan.csv        chunks of dates
-journal.csv     one row per mosaic: chunk, status (done / failed), time, error message
+journal.csv     one row per mosaic: chunk, status (done / failed), time, error message, versions (canobsR, engine)
 settings.json   settings of the series (engine, resolution, crs, ...)
 logs/           full output of each chunk</code></pre>
 </div>
@@ -419,7 +452,7 @@ logs/           full output of each chunk</code></pre>
 <h2 id="interruptions-errors-new-flights-run-the-same-command-again">6. Interruptions, errors, new flights: run the same command
 again<a class="anchor" aria-label="anchor" href="#interruptions-errors-new-flights-run-the-same-command-again"></a>
 </h2>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plan_mosaics.html">plan_mosaics</a></span><span class="op">(</span><span class="va">flights_dir</span>, <span class="va">out_dir</span><span class="op">)</span>   <span class="co"># the same plan, with the new flights if there are some</span></span>
 <span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span><span class="op">)</span></span></code></pre></div>
 <ul>
@@ -469,7 +502,7 @@ several times; <code>stage_dir = "E:/stage"</code> copies the images
 (image files only) of each chunk to a local disk, processes the chunk
 there, and deletes them when its mosaics are made. An interrupted chunk
 keeps them: the images already copied are not copied again.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plan_mosaics.html">plan_mosaics</a></span><span class="op">(</span><span class="st">"X:/drone/Mbalmayo"</span>, <span class="st">"E:/Mbalmayo/mosaics"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span>, stage_dir <span class="op">=</span> <span class="st">"E:/Mbalmayo/stage"</span>, tmp_dir <span class="op">=</span> <span class="st">"E:/Mbalmayo/stage/tmp"</span>,</span>
 <span>                 chunks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"chunk_001"</span>, <span class="st">"chunk_002"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -591,7 +624,7 @@ differences are documented in
 <p>The other settings are advanced options of
 <code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code>, documented in
 <code><a href="../reference/generate_mosaics.html">?generate_mosaics</a></code>, for example:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span>, keep_dem <span class="op">=</span> <span class="cn">TRUE</span>, tmp_dir <span class="op">=</span> <span class="st">"E:/tmp"</span>, keypoint_limit <span class="op">=</span> <span class="fl">20000</span>,</span>
 <span>                 calibrate_col_by <span class="op">=</span> <span class="st">"date"</span><span class="op">)</span></span></code></pre></div>
 <p>A misspelt option is an error, not silently ignored. All the options

@@ -29,7 +29,15 @@ on the closest one in time, before or after (the one before if two are as close)
 
 Like generate_mosaics(), it can be stopped and run again: out_dir/align_journal.csv records each mosaic as soon
 as it is aligned (reference, number of tie points, median shift), and the failed mosaics are retried. The tie
-points of each mosaic are saved in out_dir/tie_points/ and the grey references in out_dir/_references/.'><title>Co-register a series of orthomosaics — align_mosaics • canobsR</title><!-- favicons --><link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png"><link rel="apple-touch-icon" type="image/png" sizes="180x180" href="../apple-touch-icon.png"><link rel="apple-touch-icon" type="image/png" sizes="120x120" href="../apple-touch-icon-120x120.png"><link rel="apple-touch-icon" type="image/png" sizes="76x76" href="../apple-touch-icon-76x76.png"><link rel="apple-touch-icon" type="image/png" sizes="60x60" href="../apple-touch-icon-60x60.png"><script src="../deps/jquery-3.6.1/jquery-3.6.1.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css" integrity="sha256-mmgLkCYLUQbXn0B1SRqzHar6dCnv9oZFPEC1g1cwlkk=" crossorigin="anonymous"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous"><!-- bootstrap-toc --><script src="https://cdn.jsdelivr.net/gh/afeld/bootstrap-toc@v1.0.1/dist/bootstrap-toc.min.js" integrity="sha256-4veVQbu7//Lk5TSmc7YV48MxtMy98e26cf5MrgZYnwo=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- search --><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Co-register a series of orthomosaics — align_mosaics"><meta property="og:description" content='Aligns each orthomosaic of mosaics_dir on a reference with AROSICS, and writes
+points of each mosaic are saved in out_dir/tie_points/ and the grey references in out_dir/_references/.
+The mosaics of mosaics_dir and the reference are only read, never modified: out_dir must be another folder
+(not mosaics_dir, nor a folder inside it). A reference in another coordinate system than the mosaics (e.g. a
+lidar model in another EPSG) is reprojected: its grey version, in out_dir/_references/, is made in the
+coordinate system of the mosaics.
+Elevation models (dem = TRUE): the elevation models made with the mosaics (keep_dem = TRUE of
+generate_mosaics(), folder dem/ next to mosaics_dir, same file names) are moved with the same
+transformation as their orthomosaic, so that the two products of a date keep exactly the same geometry; they are
+written in out_dir/dem/. Their own geometry is not measured.'><title>Co-register a series of orthomosaics — align_mosaics • canobsR</title><!-- favicons --><link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png"><link rel="apple-touch-icon" type="image/png" sizes="180x180" href="../apple-touch-icon.png"><link rel="apple-touch-icon" type="image/png" sizes="120x120" href="../apple-touch-icon-120x120.png"><link rel="apple-touch-icon" type="image/png" sizes="76x76" href="../apple-touch-icon-76x76.png"><link rel="apple-touch-icon" type="image/png" sizes="60x60" href="../apple-touch-icon-60x60.png"><script src="../deps/jquery-3.6.1/jquery-3.6.1.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css" integrity="sha256-mmgLkCYLUQbXn0B1SRqzHar6dCnv9oZFPEC1g1cwlkk=" crossorigin="anonymous"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous"><!-- bootstrap-toc --><script src="https://cdn.jsdelivr.net/gh/afeld/bootstrap-toc@v1.0.1/dist/bootstrap-toc.min.js" integrity="sha256-4veVQbu7//Lk5TSmc7YV48MxtMy98e26cf5MrgZYnwo=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- search --><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Co-register a series of orthomosaics — align_mosaics"><meta property="og:description" content='Aligns each orthomosaic of mosaics_dir on a reference with AROSICS, and writes
 the aligned mosaics in out_dir, with the same file names. Mosaics are dated by the YYYYMMDD of their file name
 (as made by generate_mosaics()).
 Two choices: how the mosaics are corrected (method) and on what (mode).
@@ -59,7 +67,15 @@ on the closest one in time, before or after (the one before if two are as close)
 
 Like generate_mosaics(), it can be stopped and run again: out_dir/align_journal.csv records each mosaic as soon
 as it is aligned (reference, number of tie points, median shift), and the failed mosaics are retried. The tie
-points of each mosaic are saved in out_dir/tie_points/ and the grey references in out_dir/_references/.'><meta property="og:image" content="https://ppierre22.github.io/canObsR/logo.png"><!-- mathjax --><script src="file:///usr/share/javascript/mathjax/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
+points of each mosaic are saved in out_dir/tie_points/ and the grey references in out_dir/_references/.
+The mosaics of mosaics_dir and the reference are only read, never modified: out_dir must be another folder
+(not mosaics_dir, nor a folder inside it). A reference in another coordinate system than the mosaics (e.g. a
+lidar model in another EPSG) is reprojected: its grey version, in out_dir/_references/, is made in the
+coordinate system of the mosaics.
+Elevation models (dem = TRUE): the elevation models made with the mosaics (keep_dem = TRUE of
+generate_mosaics(), folder dem/ next to mosaics_dir, same file names) are moved with the same
+transformation as their orthomosaic, so that the two products of a date keep exactly the same geometry; they are
+written in out_dir/dem/. Their own geometry is not measured.'><meta property="og:image" content="https://ppierre22.github.io/canObsR/logo.png"><!-- mathjax --><script src="file:///usr/share/javascript/mathjax/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
 <![endif]--></head><body><p>
 
@@ -146,6 +162,14 @@ on the closest one in time, before or after (the one before if two are as close)
 </ul><p>Like <code><a href="generate_mosaics.html">generate_mosaics()</a></code>, it can be stopped and run again: <code>out_dir/align_journal.csv</code> records each mosaic as soon
 as it is aligned (reference, number of tie points, median shift), and the failed mosaics are retried. The tie
 points of each mosaic are saved in <code>out_dir/tie_points/</code> and the grey references in <code>out_dir/_references/</code>.</p>
+<p>The mosaics of <code>mosaics_dir</code> and the reference are only read, never modified: <code>out_dir</code> must be another folder
+(not <code>mosaics_dir</code>, nor a folder inside it). A reference in another coordinate system than the mosaics (e.g. a
+lidar model in another EPSG) is reprojected: its grey version, in <code>out_dir/_references/</code>, is made in the
+coordinate system of the mosaics.</p>
+<p><strong>Elevation models</strong> (<code>dem = TRUE</code>): the elevation models made with the mosaics (<code>keep_dem = TRUE</code> of
+<code><a href="generate_mosaics.html">generate_mosaics()</a></code>, folder <code>dem/</code> next to <code>mosaics_dir</code>, same file names) are moved with <strong>the same
+transformation as their orthomosaic</strong>, so that the two products of a date keep exactly the same geometry; they are
+written in <code>out_dir/dem/</code>. Their own geometry is not measured.</p>
     </div>
 
     <div class="section level2">
@@ -156,6 +180,7 @@ points of each mosaic are saved in <code>out_dir/tie_points/</code> and the grey
 <span>  mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"previous"</span>, <span class="st">"fixed"</span>, <span class="st">"nearest"</span><span class="op">)</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"local"</span>, <span class="st">"global"</span><span class="op">)</span>,</span>
 <span>  reference <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  dem <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  n_cores <span class="op">=</span> <span class="st">"auto"</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -185,6 +210,13 @@ resampled). See Description.</p></dd>
 <code>"previous"</code>: optional raster on which the first mosaic is aligned.</p></dd>
 
 
+<dt>dem</dt>
+<dd><p><code>FALSE</code> (default), <code>TRUE</code> (folder <code>dem</code> next to <code>mosaics_dir</code>, as written by <code><a href="generate_mosaics.html">generate_mosaics()</a></code>) or
+the folder of the elevation models: the elevation model of each mosaic (same file name) is moved with the
+transformation of its orthomosaic, in <code>out_dir/dem/</code>. Can be added afterwards: run again with <code>dem = TRUE</code>, the
+mosaics already aligned are not aligned again.</p></dd>
+
+
 <dt>n_cores</dt>
 <dd><p>Parallel processes of AROSICS: an integer, or <code>"auto"</code> (default): the processors minus a few left
 free, limited by the memory (each process holds a copy of the matching band of the mosaic: about 2.5 GB for 300
@@ -210,10 +242,14 @@ failure), <code>resampling</code> ("cubic"); <code>overwrite</code>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     
 
-<p>Invisibly, the journal: a data.frame with one row per mosaic (<code>epoch</code>, <code>date</code>, <code>file</code>, <code>reference</code>,
-<code>method</code>, <code>status</code>: "anchor", "done" or "failed", <code>n_points</code> (local), <code>reliability</code> (global, %), <code>shift_x_m</code>,
-<code>shift_y_m</code> (median shift for local), <code>shift_max_m</code>, <code>coverage_ha</code>,
-<code>seconds</code>, <code>message</code>).</p>
+<p>Invisibly, the journal (also in <code>out_dir/align_journal.csv</code>): a data.frame with one row per mosaic
+(<code>epoch</code>, <code>date</code>, <code>file</code>, <code>reference</code>, <code>method</code>, <code>status</code>: "anchor", "done" or "failed"; quality of the measure:
+<code>n_candidates</code> (local: tie points of the grid where a match was tried), <code>n_points</code> (local: valid tie points),
+<code>rejected_pct</code> (local: % of the candidates rejected), <code>reliability</code> (% estimated by AROSICS: median of the valid
+tie points for local, of the single window for global), <code>shift_x_m</code>, <code>shift_y_m</code> (median shift for local),
+<code>shift_max_m</code>, <code>coverage_ha</code>, <code>seconds</code>, <code>message</code>, <code>dem</code> (status of the elevation model), <code>versions</code> (canobsR,
+AROSICS, GDAL)). A warning lists the mosaics that failed. The same information is written in the metadata of
+each aligned GeoTIFF (<code>terra::describe(file)</code> in R, <code>gdalinfo</code>, or QGIS: Properties &gt; Information).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -222,6 +258,16 @@ When its <code>plan.csv</code> is found (in the parent folder of <code>mosaics_d
 reference, on the mosaic of the chunk covering the largest area (or the next ones, up to <code>max_candidates</code>, if it
 fails), and applied to the other mosaics of the chunk: as many measures as chunks instead of dates. Column
 <code>transform_from</code> of the journal: the mosaic on which the shifts were measured.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="parameters-of-arosics-in-metres">Parameters of AROSICS in metres<a class="anchor" aria-label="anchor" href="#parameters-of-arosics-in-metres"></a></h2>
+    
+
+<p>The parameters of AROSICS are given in pixels, as in AROSICS itself, but not all of the same image: <code>grid_res</code> in
+pixels of the mosaic, <code>window_size</code> and <code>max_shift</code> in pixels of the reference, i.e. of its grey version at
+<code>ref_resolution</code>. With mosaics at 5 cm and <code>ref_resolution = 0.5</code>:</p><table class="table table"><tr><td>Parameter</td><td>Value</td><td>Pixels of</td><td>In metres</td></tr><tr><td><code>grid_res</code></td><td>200</td><td>mosaic (0.05 m)</td><td>a tie point every 200 x 0.05 = 10 m</td></tr><tr><td><code>window_size</code> (local)</td><td>200</td><td>reference (0.5 m)</td><td>matching windows of 200 x 0.5 = 100 m</td></tr><tr><td><code>window_size</code> (global)</td><td>512</td><td>reference (0.5 m)</td><td>one window of 512 x 0.5 = 256 m</td></tr><tr><td><code>max_shift</code></td><td>60</td><td>reference (0.5 m)</td><td>shifts up to 60 x 0.5 = 30 m</td></tr></table><p>For a value in metres: pixels = metres / pixel size, e.g. a tie point every 25 m on mosaics at 5 cm:
+<code>grid_res = 25 / 0.05 = 500</code>. With another <code>ref_resolution</code>, <code>window_size</code> and <code>max_shift</code> cover another distance:
+at <code>ref_resolution = 0.25</code>, <code>window_size = 200</code> is 50 m.</p>
     </div>
 
     <div class="section level2">
@@ -234,6 +280,8 @@ fails), and applied to the other mosaics of the chunk: as many measures as chunk
 <span class="r-in"><span><span class="co"># all the dates on a lidar canopy model</span></span></span>
 <span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned_lidar"</span>,</span></span>
 <span class="r-in"><span>              mode <span class="op">=</span> <span class="st">"fixed"</span>, reference <span class="op">=</span> <span class="st">"D:/bouamir/lidar/chm_2022.tif"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># with the elevation models of generate_mosaics(keep_dem = TRUE), moved like their orthomosaic</span></span></span>
+<span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned"</span>, dem <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># each date on the closest of a set of reference mosaics</span></span></span>
 <span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned_refs"</span>,</span></span>
 <span class="r-in"><span>              mode <span class="op">=</span> <span class="st">"nearest"</span>, reference <span class="op">=</span> <span class="st">"D:/bouamir/references"</span><span class="op">)</span></span></span>
