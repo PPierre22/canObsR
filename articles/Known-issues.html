@@ -457,7 +457,11 @@ fast depth maps<a class="anchor" aria-label="anchor" href="#odm-is-not-using-the
 image on the processor, and the GPU is idle. For dates of more than
 about 500 images, this lasted longer than the 3 minutes after which
 canobsR warned. <strong>Corrected</strong>: the GPU is now judged only
-once the depth maps are being written.</p>
+once the depth maps are being written. A second case: a date resumed
+after the dense matching (e.g. second try of the texturing), whose depth
+maps were already there: the GPU had nothing to do.
+<strong>Corrected</strong>: the GPU is judged only while new depth maps
+are written.</p>
 </div>
 <div class="section level3">
 <h3 id="tiled-true-in-the-summary-of-a-chunk-dates-fused-by-parts">
@@ -613,6 +617,23 @@ chunk of 10 dates, at the very first file.</p>
 the free space before it starts (about the size of the mosaics to
 align), and turns a write error into a message with the free space of
 the disk.</p>
+</div>
+<div class="section level3">
+<h3 id="the-given-no-data-value-nan-is-out-range-for-data-type-uint8-during-align_mosaics">
+<code>The given no-data value (nan) is out range for data type uint8</code>
+during <code>align_mosaics()</code><a class="anchor" aria-label="anchor" href="#the-given-no-data-value-nan-is-out-range-for-data-type-uint8-during-align_mosaics"></a>
+</h3>
+<p><strong>Cause.</strong> The mosaics made with ODM by canobsR before
+07/12/2026 declare a no-data value NaN on their 8-bit bands (written by
+terra). AROSICS refuses it: every mosaic measured failed (seen on a
+server, with a chunk of 10 dates). The grey references made from these
+mosaics also took their white background for data.</p>
+<p><strong>Solution.</strong> Update canobsR, restart R, run
+<code><a href="../reference/align_mosaics.html">align_mosaics()</a></code> again: the failed mosaics are retried.
+Nothing to redo in the mosaics: a NaN declared on integer bands is now
+ignored, the grey references are made again (<code>_v2</code> files of
+<code>_references/</code>), and the new mosaics are written without
+it.</p>
 </div>
 <div class="section level3">
 <h3 id="every-mosaic-fails-with-a-reference-in-another-coordinate-system">Every mosaic fails with a reference in another coordinate
