@@ -661,6 +661,18 @@ the files it could not aggregate. Run the same command again to retry
 them (other options: <code><a href="../reference/align_mosaics.html">?align_mosaics</a></code>).</p>
 </div>
 <div class="section level3">
+<h3 id="hundreds-of-value-255-in-the-source-dataset-has-been-changed-to-254-during-align_mosaics">Hundreds of
+<code>Value 255 in the source dataset has been changed to 254</code>
+during <code>align_mosaics()</code><a class="anchor" aria-label="anchor" href="#hundreds-of-value-255-in-the-source-dataset-has-been-changed-to-254-during-align_mosaics"></a>
+</h3>
+<p><strong>Cause.</strong> Warnings of GDAL, printed by AROSICS and each
+of its processes: the white pixels (255) of the mosaic are set to 254 so
+that 255 stays the no-data background. No effect on the alignment.</p>
+<p><strong>Corrected.</strong> These warnings now go to
+<code>out_dir/logs/gdal_warnings.log</code>; one line at the end of
+<code><a href="../reference/align_mosaics.html">align_mosaics()</a></code> gives their number.</p>
+</div>
+<div class="section level3">
 <h3 id="brokenprocesspool-during-align_mosaics">
 <code>BrokenProcessPool</code> during
 <code>align_mosaics()</code><a class="anchor" aria-label="anchor" href="#brokenprocesspool-during-align_mosaics"></a>

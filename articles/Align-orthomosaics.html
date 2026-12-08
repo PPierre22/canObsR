@@ -354,6 +354,110 @@ only offset: one shift, no deformation, nothing extrapolated;</li>
 <li>a reference of the <strong>same season</strong> and resolution, or
 <code>mode = "previous"</code> after a first date well aligned.</li>
 </ul>
+<div class="section level3">
+<h3 id="what-to-read-in-the-log">What to read in the log<a class="anchor" aria-label="anchor" href="#what-to-read-in-the-log"></a>
+</h3>
+<p>For each mosaic measured with <code>method = "local"</code>, AROSICS
+prints how its tie points were kept or removed. The lines to look at,
+and the journal columns that summarise them
+(<code>align_journal.csv</code>):</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Log of AROSICS</th>
+<th>Meaning</th>
+<th>Journal</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>Calculating tie point grid (N points)</code></td>
+<td>candidates: points of the grid (<code>grid_res</code>)</td>
+<td><code>n_candidates</code></td>
+</tr>
+<tr class="even">
+<td><code>Found N matches</code></td>
+<td>candidates where a correlation was found</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>N tie points flagged by level 1 filtering (reliability)</code></td>
+<td>removed: reliability under <code>min_reliability</code> (60 %)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>... level 2 filtering (SSIM)</code></td>
+<td>removed: the match does not make the images more alike</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>... level 3 filtering (RANSAC)</code></td>
+<td>removed: shift inconsistent with its neighbours</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>N valid tie points remain after filtering</code></td>
+<td><strong>the points used to warp the mosaic</strong></td>
+<td>
+<code>n_points</code>, <code>rejected_pct</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>More than 70% of the found tie points have a reliability lower than 60%</code></td>
+<td>the reference and the mosaic look too different for these
+windows</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Many candidates but few valid points, most of them removed by level 1
+(reliability): the windows are too small for this reference, or the
+reference does not look like the photos.</p>
+</div>
+<div class="section level3">
+<h3 id="example-one-mosaic-on-a-lidar-surface-model">Example: one mosaic on a lidar surface model<a class="anchor" aria-label="anchor" href="#example-one-mosaic-on-a-lidar-surface-model"></a>
+</h3>
+<p>A mosaic of 137 ha at 5 cm aligned on a lidar surface model (one band
+of heights), with the default settings:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="st">"E:/mosa/20261015_CocoaForFlux_ORTHO.tif"</span>,</span>
+<span>              <span class="st">"E:/mosa/aligned/20261015_CocoaForFlux_ORTHO_aligned.tif"</span>,</span>
+<span>              reference <span class="op">=</span> <span class="st">"D:/lidar/dsm.tif"</span><span class="op">)</span></span></code></pre></div>
+<pre><code>Calculating tie point grid (13784 points) using 42 CPU cores...
+Found 7981 matches.
+7851 tie points flagged by level 1 filtering (reliability).
+392 tie points flagged by level 2 filtering (SSIM).
+0 tie points flagged by level 3 filtering (RANSAC)
+130 valid tie points remain after filtering.</code></pre>
+<p>Only 130 valid points of 13784 candidates: almost all were removed
+for their reliability. Three quarters of the site were well placed, but
+the north-east quarter had no valid point: its shifts were extrapolated,
+and it ended up worse than before the alignment. With larger matching
+windows:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="st">"E:/mosa/20261015_CocoaForFlux_ORTHO.tif"</span>,</span>
+<span>              <span class="st">"E:/mosa/aligned_w400/20261015_CocoaForFlux_ORTHO_aligned.tif"</span>,</span>
+<span>              reference <span class="op">=</span> <span class="st">"D:/lidar/dsm.tif"</span>, window_size <span class="op">=</span> <span class="fl">400</span><span class="op">)</span></span></code></pre></div>
+<pre><code>Found 10413 matches.
+5104 tie points flagged by level 1 filtering (reliability).
+208 tie points flagged by level 2 filtering (SSIM).
+224 tie points flagged by level 3 filtering (RANSAC)
+5083 valid tie points remain after filtering.</code></pre>
+<p>5083 valid points over the whole site, and the whole mosaic well
+placed. What <code>window_size = 400</code> changes: each tie point is
+measured by correlating a window of 400 x 400 pixels of the reference at
+0.5 m (200 m instead of 100 m). A larger window contains more crowns, so
+its pattern is more distinctive and the match more reliable, especially
+when the reference shows something else than the photos (heights instead
+of brightness). In return, each point is longer to compute (12 min
+instead of 7 here), and the shift of each point is an average over a
+larger area (the local deformations finer than about 200 m are
+smoothed). The tie points stay as dense (<code>grid_res</code>
+unchanged): only the size of the windows around them changes.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="one-mosaic">One mosaic<a class="anchor" aria-label="anchor" href="#one-mosaic"></a>
@@ -362,7 +466,7 @@ only offset: one shift, no deformation, nothing extrapolated;</li>
 (a <code>.tif</code> file, a date in its name is then not needed) and a
 reference. <code>out_dir</code> is then the path of the aligned file (or
 a folder: same name as the mosaic):</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="st">"E:/mosa/20261015_CocoaForFlux_ORTHO.tif"</span>,</span>
 <span>              <span class="st">"E:/mosa/aligned/20261015_CocoaForFlux_ORTHO_aligned.tif"</span>,</span>
 <span>              reference <span class="op">=</span> <span class="st">"D:/lidar/dsm.tif"</span><span class="op">)</span></span></code></pre></div>
@@ -381,7 +485,7 @@ names. <code>dem = TRUE</code> moves each elevation model with
 products of a date come from the same reconstruction, so they keep
 exactly the same geometry (the elevation model is not matched on its
 own).</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned"</span>, dem <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>The aligned elevation models are written in <code>out_dir/dem/</code>
 (resampled bilinearly with the local method; with the global method,
@@ -404,8 +508,12 @@ of each measure: position, shift, reliability, and the map of the shifts
 <code>&lt;mosaic&gt;_vector_map.jpeg</code>), <code>transforms/</code>
 (the shifts measured, applied to the other mosaics of the chunk),
 <code>_references/</code> (the 0.5 m references, kept to save time when
-running again) and <code>dem/</code> (with <code>dem = TRUE</code>).</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+running again), <code>logs/</code> (the log of the run, and
+<code>gdal_warnings.log</code>: the warnings of GDAL, such as
+<code>Value 255 ... changed to 254</code>, kept out of the console and
+counted in one line at the end) and <code>dem/</code> (with
+<code>dem = TRUE</code>).</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">j</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"D:/bouamir/3_aligned/align_journal.csv"</span><span class="op">)</span></span>
 <span><span class="va">j</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"epoch"</span>, <span class="st">"reference"</span>, <span class="st">"status"</span>, <span class="st">"n_candidates"</span>, <span class="st">"n_points"</span>, <span class="st">"rejected_pct"</span>, <span class="st">"reliability"</span>, <span class="st">"shift_x_m"</span>, <span class="st">"shift_y_m"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">j</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, <span class="st">"%Y%m%d"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">j</span><span class="op">$</span><span class="va">shift_x_m</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">j</span><span class="op">$</span><span class="va">shift_y_m</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>
