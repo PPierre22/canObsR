@@ -15,18 +15,24 @@ and more robust when the site has little texture, but leaves the deformations as
 
 
 Run again with the other method, the mosaics are aligned again; to compare both, give two out_dir.
-The reference is first aggregated to ref_resolution (0.5 m) and converted to grey (mean of the RGB bands; white
-background = no data): the result is practically the same as at 5 cm, many times faster. Three modes (mode):
-"previous" (default): each mosaic is aligned on the last mosaic already aligned before it in time that
-covers at least min_ref_coverage (90 %) of the largest mosaic (partial flights are not used as references).
-The first mosaic is the anchor of the series and is not moved, unless reference is given: it is then aligned
-on it;
-"fixed": all the mosaics on one reference raster (reference): an RGB mosaic, or a single-band raster
-(e.g. a lidar canopy model or intensity image);
+A reference is needed: the drone mosaics are placed by the GPS of the drone (decimetres to metres), and are
+aligned on a well georeferenced raster: a lidar model (surface model, canopy height model, intensity), an
+orthophoto with ground control points... Three modes (mode):
+"fixed" (default): all the mosaics on one reference raster (reference): an RGB mosaic, or a single-band
+raster (e.g. a lidar model). The errors cannot accumulate along the series;
+"previous": the first mosaic is aligned on reference, then each mosaic on the last mosaic already
+aligned before it in time that covers at least min_ref_coverage (90 %) of the largest mosaic (partial flights
+are not used as references): each date is compared with a recent one (similar vegetation and light). Without
+reference, the first mosaic is the anchor of the series and is not moved: the series is consistent, but placed
+by the GPS of its first date;
 "nearest": reference is a folder of dated rasters (YYYYMMDD in the file names): each mosaic is aligned
 on the closest one in time, before or after (the one before if two are as close).
 
 
+The reference is first aggregated to ref_resolution (0.5 m): the result is practically the same as at 5 cm, many
+times faster. An RGB reference (or mosaic) is converted to grey (mean of the RGB bands; white background = no
+data); a single-band reference, such as a lidar model, keeps its values (band 1, only aggregated). AROSICS
+matches the grey level of the mosaic with this band: with a lidar surface model, the shapes of the crowns.
 Like generate_mosaics(), it can be stopped and run again: out_dir/align_journal.csv records each mosaic as soon
 as it is aligned (reference, number of tie points, median shift), and the failed mosaics are retried. The tie
 points of each mosaic are saved in out_dir/tie_points/ and the grey references in out_dir/_references/.
@@ -53,18 +59,24 @@ and more robust when the site has little texture, but leaves the deformations as
 
 
 Run again with the other method, the mosaics are aligned again; to compare both, give two out_dir.
-The reference is first aggregated to ref_resolution (0.5 m) and converted to grey (mean of the RGB bands; white
-background = no data): the result is practically the same as at 5 cm, many times faster. Three modes (mode):
-"previous" (default): each mosaic is aligned on the last mosaic already aligned before it in time that
-covers at least min_ref_coverage (90 %) of the largest mosaic (partial flights are not used as references).
-The first mosaic is the anchor of the series and is not moved, unless reference is given: it is then aligned
-on it;
-"fixed": all the mosaics on one reference raster (reference): an RGB mosaic, or a single-band raster
-(e.g. a lidar canopy model or intensity image);
+A reference is needed: the drone mosaics are placed by the GPS of the drone (decimetres to metres), and are
+aligned on a well georeferenced raster: a lidar model (surface model, canopy height model, intensity), an
+orthophoto with ground control points... Three modes (mode):
+"fixed" (default): all the mosaics on one reference raster (reference): an RGB mosaic, or a single-band
+raster (e.g. a lidar model). The errors cannot accumulate along the series;
+"previous": the first mosaic is aligned on reference, then each mosaic on the last mosaic already
+aligned before it in time that covers at least min_ref_coverage (90 %) of the largest mosaic (partial flights
+are not used as references): each date is compared with a recent one (similar vegetation and light). Without
+reference, the first mosaic is the anchor of the series and is not moved: the series is consistent, but placed
+by the GPS of its first date;
 "nearest": reference is a folder of dated rasters (YYYYMMDD in the file names): each mosaic is aligned
 on the closest one in time, before or after (the one before if two are as close).
 
 
+The reference is first aggregated to ref_resolution (0.5 m): the result is practically the same as at 5 cm, many
+times faster. An RGB reference (or mosaic) is converted to grey (mean of the RGB bands; white background = no
+data); a single-band reference, such as a lidar model, keeps its values (band 1, only aggregated). AROSICS
+matches the grey level of the mosaic with this band: with a lidar surface model, the shapes of the crowns.
 Like generate_mosaics(), it can be stopped and run again: out_dir/align_journal.csv records each mosaic as soon
 as it is aligned (reference, number of tie points, median shift), and the failed mosaics are retried. The tie
 points of each mosaic are saved in out_dir/tie_points/ and the grey references in out_dir/_references/.
@@ -150,16 +162,22 @@ the reference, at <code>window_pos</code> or at the centre of the overlap). Only
 not resampled and cannot be distorted. Enough when the mosaics are only offset (e.g. GPS of the drone); faster
 and more robust when the site has little texture, but leaves the deformations as they are.</p></li>
 </ul><p>Run again with the other <code>method</code>, the mosaics are aligned again; to compare both, give two <code>out_dir</code>.</p>
-<p>The reference is first aggregated to <code>ref_resolution</code> (0.5 m) and converted to grey (mean of the RGB bands; white
-background = no data): the result is practically the same as at 5 cm, many times faster. Three modes (<code>mode</code>):</p><ul><li><p><code>"previous"</code> (default): each mosaic is aligned on the <strong>last mosaic already aligned</strong> before it in time that
-covers at least <code>min_ref_coverage</code> (90 %) of the largest mosaic (partial flights are not used as references).
-The first mosaic is the anchor of the series and is not moved, unless <code>reference</code> is given: it is then aligned
-on it;</p></li>
-<li><p><code>"fixed"</code>: all the mosaics on <strong>one reference raster</strong> (<code>reference</code>): an RGB mosaic, or a single-band raster
-(e.g. a lidar canopy model or intensity image);</p></li>
+<p><strong>A reference is needed</strong>: the drone mosaics are placed by the GPS of the drone (decimetres to metres), and are
+aligned on a well georeferenced raster: a lidar model (surface model, canopy height model, intensity), an
+orthophoto with ground control points... Three modes (<code>mode</code>):</p><ul><li><p><code>"fixed"</code> (default): all the mosaics on <strong>one reference raster</strong> (<code>reference</code>): an RGB mosaic, or a single-band
+raster (e.g. a lidar model). The errors cannot accumulate along the series;</p></li>
+<li><p><code>"previous"</code>: the first mosaic is aligned on <code>reference</code>, then each mosaic on the <strong>last mosaic already
+aligned</strong> before it in time that covers at least <code>min_ref_coverage</code> (90 %) of the largest mosaic (partial flights
+are not used as references): each date is compared with a recent one (similar vegetation and light). Without
+<code>reference</code>, the first mosaic is the anchor of the series and is not moved: the series is consistent, but placed
+by the GPS of its first date;</p></li>
 <li><p><code>"nearest"</code>: <code>reference</code> is a <strong>folder of dated rasters</strong> (<code>YYYYMMDD</code> in the file names): each mosaic is aligned
 on the closest one in time, before or after (the one before if two are as close).</p></li>
-</ul><p>Like <code><a href="generate_mosaics.html">generate_mosaics()</a></code>, it can be stopped and run again: <code>out_dir/align_journal.csv</code> records each mosaic as soon
+</ul><p>The reference is first aggregated to <code>ref_resolution</code> (0.5 m): the result is practically the same as at 5 cm, many
+times faster. An RGB reference (or mosaic) is converted to grey (mean of the RGB bands; white background = no
+data); a single-band reference, such as a lidar model, keeps its values (band 1, only aggregated). AROSICS
+matches the grey level of the mosaic with this band: with a lidar surface model, the shapes of the crowns.</p>
+<p>Like <code><a href="generate_mosaics.html">generate_mosaics()</a></code>, it can be stopped and run again: <code>out_dir/align_journal.csv</code> records each mosaic as soon
 as it is aligned (reference, number of tie points, median shift), and the failed mosaics are retried. The tie
 points of each mosaic are saved in <code>out_dir/tie_points/</code> and the grey references in <code>out_dir/_references/</code>.</p>
 <p>The mosaics of <code>mosaics_dir</code> and the reference are only read, never modified: <code>out_dir</code> must be another folder
@@ -177,7 +195,7 @@ written in <code>out_dir/dem/</code>. Their own geometry is not measured.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">align_mosaics</span><span class="op">(</span></span>
 <span>  <span class="va">mosaics_dir</span>,</span>
 <span>  <span class="va">out_dir</span>,</span>
-<span>  mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"previous"</span>, <span class="st">"fixed"</span>, <span class="st">"nearest"</span><span class="op">)</span>,</span>
+<span>  mode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fixed"</span>, <span class="st">"previous"</span>, <span class="st">"nearest"</span><span class="op">)</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"local"</span>, <span class="st">"global"</span><span class="op">)</span>,</span>
 <span>  reference <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  dem <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -200,7 +218,8 @@ references are written in its folder. The aligned file never replaces the mosaic
 
 
 <dt>mode</dt>
-<dd><p>character. Reference of each mosaic: <code>"previous"</code>, <code>"fixed"</code> or <code>"nearest"</code> (see Description).</p></dd>
+<dd><p>character. Reference of each mosaic: <code>"fixed"</code> (default, one reference), <code>"previous"</code> or <code>"nearest"</code>
+(see Description).</p></dd>
 
 
 <dt>method</dt>
@@ -209,8 +228,9 @@ resampled). See Description.</p></dd>
 
 
 <dt>reference</dt>
-<dd><p>character. <code>"fixed"</code>: reference raster; <code>"nearest"</code>: folder of dated reference rasters;
-<code>"previous"</code>: optional raster on which the first mosaic is aligned.</p></dd>
+<dd><p>character. <code>"fixed"</code>: the reference raster (needed); <code>"nearest"</code>: folder of dated reference
+rasters; <code>"previous"</code>: the raster on which the first mosaic is aligned (without it, the series stays on the
+geometry of its first date).</p></dd>
 
 
 <dt>dem</dt>
@@ -276,21 +296,24 @@ at <code>ref_resolution = 0.25</code>, <code>window_size = 200</code> is 50 m.</
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span><span class="co"># each date on the previous one</span></span></span>
-<span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># one mosaic on a lidar surface model, written under another name in another folder</span></span></span>
-<span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"E:/mosa/20261015_CocoaForFlux_ORTHO.tif"</span>, <span class="st">"E:/mosa/aligned/20261015_CocoaForFlux_ORTHO_aligned.tif"</span>,</span></span>
-<span class="r-in"><span>              reference <span class="op">=</span> <span class="st">"D:/lidar/dsm.tif"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># all the dates on a lidar surface model (mode "fixed", the default)</span></span></span>
+<span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned"</span>,</span></span>
+<span class="r-in"><span>              reference <span class="op">=</span> <span class="st">"D:/bouamir/lidar/dsm_2022.tif"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># same, one global shift per mosaic (no warping)</span></span></span>
-<span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned_global"</span>, method <span class="op">=</span> <span class="st">"global"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># all the dates on a lidar canopy model</span></span></span>
-<span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned_lidar"</span>,</span></span>
-<span class="r-in"><span>              mode <span class="op">=</span> <span class="st">"fixed"</span>, reference <span class="op">=</span> <span class="st">"D:/bouamir/lidar/chm_2022.tif"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># with the elevation models of generate_mosaics(keep_dem = TRUE), moved like their orthomosaic</span></span></span>
-<span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned"</span>, dem <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># each date on the closest of a set of reference mosaics</span></span></span>
+<span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned_global"</span>,</span></span>
+<span class="r-in"><span>              reference <span class="op">=</span> <span class="st">"D:/bouamir/lidar/dsm_2022.tif"</span>, method <span class="op">=</span> <span class="st">"global"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># the first date on the lidar, then each date on the one before</span></span></span>
+<span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned_previous"</span>,</span></span>
+<span class="r-in"><span>              mode <span class="op">=</span> <span class="st">"previous"</span>, reference <span class="op">=</span> <span class="st">"D:/bouamir/lidar/dsm_2022.tif"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># each date on the closest of a set of dated references</span></span></span>
 <span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned_refs"</span>,</span></span>
 <span class="r-in"><span>              mode <span class="op">=</span> <span class="st">"nearest"</span>, reference <span class="op">=</span> <span class="st">"D:/bouamir/references"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># one mosaic, written under another name in another folder</span></span></span>
+<span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"E:/mosa/20261015_CocoaForFlux_ORTHO.tif"</span>, <span class="st">"E:/mosa/aligned/20261015_CocoaForFlux_ORTHO_aligned.tif"</span>,</span></span>
+<span class="r-in"><span>              reference <span class="op">=</span> <span class="st">"D:/lidar/dsm.tif"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># with the elevation models of generate_mosaics(keep_dem = TRUE), moved like their orthomosaic</span></span></span>
+<span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned"</span>,</span></span>
+<span class="r-in"><span>              reference <span class="op">=</span> <span class="st">"D:/bouamir/lidar/dsm_2022.tif"</span>, dem <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>

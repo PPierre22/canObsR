@@ -136,6 +136,7 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ppierre22.github.io/canObsR/">canobsR</a></span><span class="op">)</span></span>
 <span><span class="va">flights</span> <span class="op">&lt;-</span> <span class="st">"D:/my_site/1_flights"</span>        <span class="co"># one folder per flight</span></span>
 <span><span class="va">out</span>     <span class="op">&lt;-</span> <span class="st">"D:/my_site/2_mosaics"</span></span>
+<span><span class="va">ref</span>     <span class="op">&lt;-</span> <span class="st">"D:/my_site/lidar/dsm.tif"</span>  <span class="co"># well georeferenced reference: lidar model, orthophoto with GCPs...</span></span>
 <span></span>
 <span><span class="co"># 1. check the images</span></span>
 <span><span class="va">chk</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/check_flights.html">check_flights</a></span><span class="op">(</span><span class="va">flights</span><span class="op">)</span></span>
@@ -145,8 +146,8 @@
 <span><span class="va">plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/plan_mosaics.html">plan_mosaics</a></span><span class="op">(</span><span class="va">flights</span>, <span class="va">out</span>, settings <span class="op">=</span> <span class="va">s</span><span class="op">)</span></span>
 <span><span class="co"># 4. orthomosaics, chunk by chunk (Time-SIFT)</span></span>
 <span><span class="fu"><a href="reference/generate_mosaics.html">generate_mosaics</a></span><span class="op">(</span><span class="va">plan</span>, settings <span class="op">=</span> <span class="va">s</span><span class="op">)</span></span>
-<span><span class="co"># 5. co-registration of the chunks</span></span>
-<span><span class="fu"><a href="reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"orthomosaics"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"aligned"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># 5. co-registration of all the dates on the reference</span></span>
+<span><span class="fu"><a href="reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"orthomosaics"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"aligned"</span><span class="op">)</span>, reference <span class="op">=</span> <span class="va">ref</span><span class="op">)</span></span>
 <span><span class="co"># 6. 50 cm mosaics and spectral indices</span></span>
 <span><span class="fu"><a href="reference/aggregate_mosaics.html">aggregate_mosaics</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"aligned"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"mosaics_50cm"</span><span class="op">)</span>,</span>
 <span>                  indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCC"</span>, <span class="st">"VARI"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -160,7 +161,7 @@
 <li>
 <code><a href="reference/generate_mosaics.html">generate_mosaics()</a></code> makes one orthomosaic per date with Time-SIFT, chunk by chunk of the plan. It can stop and resume: the mosaics already made are kept.</li>
 <li>
-<code><a href="reference/align_mosaics.html">align_mosaics()</a></code> co-registers the mosaics of all the chunks on one geometry (AROSICS, one transformation per chunk).</li>
+<code><a href="reference/align_mosaics.html">align_mosaics()</a></code> co-registers all the mosaics on a <strong>reference</strong> (AROSICS, one transformation per chunk): the drone GPS places the mosaics to decimetres or metres only, so a well georeferenced raster is needed, e.g. a lidar model or an orthophoto with ground control points. By default all the dates are aligned on this reference (<code>mode = "fixed"</code>); other modes in <code><a href="articles/Align-orthomosaics.html">vignette("Align-orthomosaics")</a></code>.</li>
 <li>
 <code><a href="reference/aggregate_mosaics.html">aggregate_mosaics()</a></code> makes lighter mosaics (0.5 m by default) with the spectral indices chosen (<code><a href="reference/rgb_indices.html">rgb_indices()</a></code> lists them).</li>
 </ol>
