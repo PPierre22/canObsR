@@ -319,7 +319,12 @@ gives the plan when it is elsewhere.</p>
 <p>With <code>method = "local"</code>, a zone without valid tie points
 gets the shifts of the nearest valid points, interpolated or
 extrapolated: it can end up worse than before the alignment. To find
-out, open the tie points of the mosaic
+out, look at the <strong>map of the shifts</strong> written for each
+mosaic measured,
+<code>out_dir/tie_points/&lt;mosaic&gt;_vector_map.jpeg</code>: one
+arrow per valid tie point over the mosaic (length: the shift multiplied
+by 15; colour: the shift in metres); a zone without arrows has no valid
+tie point. For more detail, open the tie points of the mosaic
 (<code>out_dir/tie_points/*.csv</code>, coordinates <code>X_MAP</code>,
 <code>Y_MAP</code>) in QGIS over the mosaic: the valid points have
 <code>OUTLIER = False</code> and <code>ABS_SHIFT</code> other than
@@ -395,11 +400,11 @@ aligned again. Column <code>dem</code> of the journal:
 (<code><a href="../reference/align_mosaics.html">align_mosaics()</a></code> refuses <code>mosaics_dir</code> itself or
 a folder inside it). In <code>out_dir</code>: the aligned mosaics,
 <code>align_journal.csv</code>, <code>tie_points/</code> (the tie points
-of each measure: position, shift, reliability), <code>transforms/</code>
+of each measure: position, shift, reliability, and the map of the shifts
+<code>&lt;mosaic&gt;_vector_map.jpeg</code>), <code>transforms/</code>
 (the shifts measured, applied to the other mosaics of the chunk),
-<code>_references/</code> (the grey 0.5 m references, kept to save time
-when running again) and <code>dem/</code> (with
-<code>dem = TRUE</code>).</p>
+<code>_references/</code> (the 0.5 m references, kept to save time when
+running again) and <code>dem/</code> (with <code>dem = TRUE</code>).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">j</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"D:/bouamir/3_aligned/align_journal.csv"</span><span class="op">)</span></span>
 <span><span class="va">j</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"epoch"</span>, <span class="st">"reference"</span>, <span class="st">"status"</span>, <span class="st">"n_candidates"</span>, <span class="st">"n_points"</span>, <span class="st">"rejected_pct"</span>, <span class="st">"reliability"</span>, <span class="st">"shift_x_m"</span>, <span class="st">"shift_y_m"</span><span class="op">)</span><span class="op">]</span></span>
