@@ -284,6 +284,21 @@ file name (<code>ref_20220115.tif</code>, <code>ref_20230120.tif</code>,
 reference per year or per season.</p>
 </div>
 <div class="section level2">
+<h2 id="one-mosaic">One mosaic<a class="anchor" aria-label="anchor" href="#one-mosaic"></a>
+</h2>
+<p><code><a href="../reference/align_mosaics.html">align_mosaics()</a></code> also takes <strong>one mosaic</strong>
+(a <code>.tif</code> file, a date in its name is then not needed) and a
+reference. <code>out_dir</code> is then the path of the aligned file (or
+a folder: same name as the mosaic):</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="st">"E:/mosa/20261015_CocoaForFlux_ORTHO.tif"</span>,</span>
+<span>              <span class="st">"E:/mosa/aligned/20261015_CocoaForFlux_ORTHO_aligned.tif"</span>,</span>
+<span>              reference <span class="op">=</span> <span class="st">"D:/lidar/dsm.tif"</span><span class="op">)</span></span></code></pre></div>
+<p>The journal, tie points and grey references are written in the folder
+of the aligned file. The aligned file never replaces the mosaic (same
+path refused).</p>
+</div>
+<div class="section level2">
 <h2 id="elevation-models-the-same-transformation-as-the-orthomosaic">Elevation models: the same transformation as the orthomosaic<a class="anchor" aria-label="anchor" href="#elevation-models-the-same-transformation-as-the-orthomosaic"></a>
 </h2>
 <p>With <code>keep_dem = TRUE</code>, <code><a href="../reference/generate_mosaics.html">generate_mosaics()</a></code>
@@ -294,7 +309,7 @@ names. <code>dem = TRUE</code> moves each elevation model with
 products of a date come from the same reconstruction, so they keep
 exactly the same geometry (the elevation model is not matched on its
 own).</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/align_mosaics.html">align_mosaics</a></span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned"</span>, dem <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>The aligned elevation models are written in <code>out_dir/dem/</code>
 (resampled bilinearly with the local method; with the global method,
@@ -318,7 +333,7 @@ of each measure: position, shift, reliability), <code>transforms/</code>
 <code>_references/</code> (the grey 0.5 m references, kept to save time
 when running again) and <code>dem/</code> (with
 <code>dem = TRUE</code>).</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">j</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"D:/bouamir/3_aligned/align_journal.csv"</span><span class="op">)</span></span>
 <span><span class="va">j</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"epoch"</span>, <span class="st">"reference"</span>, <span class="st">"status"</span>, <span class="st">"n_candidates"</span>, <span class="st">"n_points"</span>, <span class="st">"rejected_pct"</span>, <span class="st">"reliability"</span>, <span class="st">"shift_x_m"</span>, <span class="st">"shift_y_m"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">j</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, <span class="st">"%Y%m%d"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">j</span><span class="op">$</span><span class="va">shift_x_m</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">j</span><span class="op">$</span><span class="va">shift_y_m</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>

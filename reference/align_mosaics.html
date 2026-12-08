@@ -189,11 +189,14 @@ written in <code>out_dir/dem/</code>. Their own geometry is not measured.</p>
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
     <dl><dt>mosaics_dir</dt>
-<dd><p>character. Folder of the orthomosaics (e.g. <code>out_dir/orthomosaics</code> of <code><a href="generate_mosaics.html">generate_mosaics()</a></code>).</p></dd>
+<dd><p>character. Folder of the orthomosaics (e.g. <code>out_dir/orthomosaics</code> of <code><a href="generate_mosaics.html">generate_mosaics()</a></code>),
+or <strong>one mosaic</strong> (a <code>.tif</code> file; a date in its name is then not needed). One mosaic needs a <code>reference</code>.</p></dd>
 
 
 <dt>out_dir</dt>
-<dd><p>character. Folder of the aligned mosaics.</p></dd>
+<dd><p>character. Folder of the aligned mosaics. With one mosaic, also the path of the aligned file
+(a <code>.tif</code> name: written under this name; a folder: same name as the mosaic). The journal, tie points and grey
+references are written in its folder. The aligned file never replaces the mosaic.</p></dd>
 
 
 <dt>mode</dt>
@@ -275,6 +278,9 @@ at <code>ref_resolution = 0.25</code>, <code>window_size = 200</code> is 50 m.</
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span><span class="co"># each date on the previous one</span></span></span>
 <span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># one mosaic on a lidar surface model, written under another name in another folder</span></span></span>
+<span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"E:/mosa/20261015_CocoaForFlux_ORTHO.tif"</span>, <span class="st">"E:/mosa/aligned/20261015_CocoaForFlux_ORTHO_aligned.tif"</span>,</span></span>
+<span class="r-in"><span>              reference <span class="op">=</span> <span class="st">"D:/lidar/dsm.tif"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># same, one global shift per mosaic (no warping)</span></span></span>
 <span class="r-in"><span><span class="fu">align_mosaics</span><span class="op">(</span><span class="st">"D:/bouamir/2_mosaics/orthomosaics"</span>, <span class="st">"D:/bouamir/3_aligned_global"</span>, method <span class="op">=</span> <span class="st">"global"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># all the dates on a lidar canopy model</span></span></span>
