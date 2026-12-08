@@ -338,6 +338,12 @@ intensity image, often looks closer to an RGB photo;</li>
 <strong>larger matching windows</strong>, more robust in low
 texture: <code>window_size = 400</code> (200 m at 0.5 m);</li>
 <li>
+<strong>a lower reliability threshold</strong> for the tie points:
+<code>min_reliability = 30</code> (60 by default) keeps more points, but
+also more false matches: check the result in QGIS; a smaller
+<code>max_shift</code> (e.g. <code>20</code>, 10 m at 0.5 m, when the
+real shifts are a few metres) removes the false matches far away;</li>
+<li>
 <strong><code>method = "global"</code></strong>, if the mosaic is
 only offset: one shift, no deformation, nothing extrapolated;</li>
 <li>a reference of the <strong>same season</strong> and resolution, or
@@ -477,9 +483,9 @@ units of the reference</td>
 </tr>
 <tr class="even">
 <td><code>min_reliability</code></td>
-<td>50</td>
-<td>global: reliability of the shift (%) below which the mosaic
-fails</td>
+<td>60 (local), 50 (global)</td>
+<td>reliability estimated by AROSICS (%): local, below it a tie point is
+rejected; global, below it the mosaic fails</td>
 </tr>
 <tr class="odd">
 <td><code>max_shift</code></td>

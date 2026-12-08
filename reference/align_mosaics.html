@@ -252,8 +252,9 @@ AROSICS parameters: <code>grid_res</code> (local only; 200: distance between tie
 <code>window_size</code> (matching window, in pixels of the reference: 200 per tie point for <code>"local"</code>, 512 for the single
 window of <code>"global"</code>), <code>window_pos</code> (global only: <code>c(x, y)</code> centre of the matching window, in map units of the
 reference; default the centre of the overlap), <code>max_shift</code> (60 pixels), <code>max_iter</code> (100),
-<code>min_reliability</code> (global only; 50: reliability of the shift estimated by AROSICS, in %, below which the mosaic
-fails), <code>max_memory_gb</code> (memory AROSICS may
+<code>min_reliability</code> (reliability estimated by AROSICS, in %; local: 60, each tie point below it is rejected;
+lower it, e.g. to 30, when most tie points are rejected for reliability (AROSICS then says so in the log), at
+the risk of keeping more false matches; global: 50, the mosaic fails below it), <code>max_memory_gb</code> (memory AROSICS may
 use, for <code>n_cores = "auto"</code>; default 75 % of the RAM), <code>min_points</code> (local only; 10: fewer valid tie points =
 failure), <code>resampling</code> ("cubic"); <code>overwrite</code>
 (FALSE), <code>on_error</code> ("continue" or "stop"), <code>epochs</code> (names of the mosaics to align, default all),
