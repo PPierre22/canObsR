@@ -661,6 +661,20 @@ the files it could not aggregate. Run the same command again to retry
 them (other options: <code><a href="../reference/align_mosaics.html">?align_mosaics</a></code>).</p>
 </div>
 <div class="section level3">
+<h3 id="memoryerror-unable-to-allocate-----gib-in-aggregate_mosaics">
+<code>MemoryError: Unable to allocate ... GiB</code> in
+<code>aggregate_mosaics()</code><a class="anchor" aria-label="anchor" href="#memoryerror-unable-to-allocate-----gib-in-aggregate_mosaics"></a>
+</h3>
+<p><strong>Cause.</strong> A mosaic of another site in the folder
+(e.g. a single mosaic aligned into the folder of a series): the common
+grid of all the dates is the union of their extents, here 20 x 110 km at
+0.5 m.</p>
+<p><strong>Corrected.</strong> <code><a href="../reference/aggregate_mosaics.html">aggregate_mosaics()</a></code> now
+stops before, and names the mosaics away from the others. Move them to
+another folder (or <code>common_extent = FALSE</code>: each mosaic on
+its own grid). Keep one folder per site and series.</p>
+</div>
+<div class="section level3">
 <h3 id="hundreds-of-value-255-in-the-source-dataset-has-been-changed-to-254-during-align_mosaics">Hundreds of
 <code>Value 255 in the source dataset has been changed to 254</code>
 during <code>align_mosaics()</code><a class="anchor" aria-label="anchor" href="#hundreds-of-value-255-in-the-source-dataset-has-been-changed-to-254-during-align_mosaics"></a>
